@@ -111,3 +111,230 @@ index 87307cf..8fd4fcc 100644
  
    NasalImage::init("canvas.Image")
        .bases<NasalElement>()
+diff --git a/src/Viewer/CMakeLists.txt b/src/Viewer/CMakeLists.txt
+index 2d383a1..7f23cb3 100644
+--- a/src/Viewer/CMakeLists.txt
++++ b/src/Viewer/CMakeLists.txt
+@@ -47,6 +47,15 @@ if (ENABLE_OSGXR)
+ 		)
+ endif()
+ 
++if (EMSCRIPTEN)
++	list(APPEND SOURCES
++		GraphicsWindowEmscripten.cxx
++		)
++	list(APPEND HEADERS
++		GraphicsWindowEmscripten.hxx
++		)
++endif()
++
+ # view.cxx is compiled differently for testing
+ target_sources(fgfsObjects PRIVATE ${SOURCES} ${HEADERS})
+ set_property(GLOBAL APPEND PROPERTY FG_TEST_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/view.cxx")
+diff --git a/src/Viewer/WindowBuilder.cxx b/src/Viewer/WindowBuilder.cxx
+index 433f01e..1bb455f 100644
+--- a/src/Viewer/WindowBuilder.cxx
++++ b/src/Viewer/WindowBuilder.cxx
+@@ -243,7 +243,10 @@ GraphicsWindow* WindowBuilder::buildWindow(const SGPropertyNode* winNode)
+     auto display_settings = osg::DisplaySettings::instance();
+     GraphicsContext* gc = nullptr;
+ 
+-#if !defined(SG_MAC)
++#if defined(__EMSCRIPTEN__)
++    display_settings->setValue("FG_GLSL_VERSION", "#version 300 es");
++    gc = attemptToCreateGraphicsContext(traits, "3.0", 0);
++#elif !defined(SG_MAC)
+     // Attempt to create an OpenGL 4.3 core profile context first if we are not
+     // on MacOS (max version there is 4.1). We can optionally take advantage of
+     // 4.3 features like compute shaders.
+diff --git a/src/Viewer/fg_os_osgviewer.cxx b/src/Viewer/fg_os_osgviewer.cxx
+old mode 100755
+new mode 100644
+index 30fb86a..15b542c
+--- a/src/Viewer/fg_os_osgviewer.cxx
++++ b/src/Viewer/fg_os_osgviewer.cxx
+@@ -58,6 +58,11 @@
+     #include <unistd.h>
+ #endif
+ 
++#if defined(__EMSCRIPTEN__)
++#include <emscripten.h>
++#include "GraphicsWindowEmscripten.hxx"
++#endif
++
+ using namespace std;
+ using namespace flightgear;
+ using namespace osg;
+@@ -116,6 +121,12 @@ void fgOSOpenWindow()
+         std::string mode;
+         mode = fgGetString("/sim/rendering/multithreading-mode", "SingleThreaded");
+         SG_LOG(SG_VIEW, SG_INFO, "mode=" << mode);
++#if defined(__EMSCRIPTEN__)
++        // WebGL2 contexts are bound to a single thread (the browser main thread).
++        // Keep OSG rendering strictly SingleThreaded so context ownership never breaks.
++        viewer->setThreadingModel(osgViewer::Viewer::SingleThreaded);
++        SG_LOG(SG_VIEW, SG_INFO, "Emscripten: forcing OSG SingleThreaded mode for WebGL2 safety");
++#else
+         if (mode == "AutomaticSelection")
+             viewer->setThreadingModel(osgViewer::Viewer::AutomaticSelection);
+         else if (mode == "CullDrawThreadPerContext")
+@@ -126,6 +137,7 @@ void fgOSOpenWindow()
+             viewer->setThreadingModel(osgViewer::Viewer::CullThreadPerCameraDrawThreadPerContext);
+         else
+             viewer->setThreadingModel(osgViewer::Viewer::SingleThreaded);
++#endif
+ 
+         WindowBuilder::initWindowBuilder();
+         CameraGroup::buildDefaultGroup(view);
+@@ -291,6 +303,93 @@ struct AffinityControl : SGPropertyChangeListener {
+ };
+ 
+ 
++static void fgRunOneFrame(osgViewer::ViewerBase* viewer_base)
++{
++    fgIdleHandler idleFunc = globals->get_renderer()->getEventHandler()->getIdleHandler();
++    if (idleFunc) {
++        _lastUpdate.stamp();
++        (*idleFunc)();
++        if (fgGetBool("/sim/position-finalized", false)) {
++            if (simHost && simFrameCount && simTotalHostTime && simFrameResetCount) {
++                int curFrameCount = simFrameCount->getIntValue();
++                double totalSimTime = simTotalHostTime->getDoubleValue();
++                if (simFrameResetCount->getBoolValue()) {
++                    curFrameCount = 0;
++                    totalSimTime = 0;
++                    simFrameResetCount->setBoolValue(false);
++                }
++                double lastSimFrame_ms = _lastUpdate.elapsedMSec();
++                double idle_wait = 0;
++                if (frameWait)
++                    idle_wait = frameWait->getDoubleValue();
++                if (lastSimFrame_ms > 0) {
++                    totalSimTime += lastSimFrame_ms - idle_wait;
++                    simTotalHostTime->setDoubleValue(totalSimTime);
++                    curFrameCount++;
++                    simFrameCount->setIntValue(curFrameCount);
++                    simHost->setDoubleValue(totalSimTime / curFrameCount);
++                }
++            }
++        }
++    }
++    globals->get_renderer()->update();
++#ifdef ENABLE_OSGXR
++    VRManager::instance()->update();
++#endif
++    viewer_base->frame(globals->get_sim_time_sec());
++}
++
++#if defined(__EMSCRIPTEN__)
++static int _emFrameCount = 0;
++static double _emLastFrameMs = 0.0;
++static double _emTotalFrameMs = 0.0;
++
++extern "C" {
++EMSCRIPTEN_KEEPALIVE int fg_wasm_get_frame_count() { return _emFrameCount; }
++EMSCRIPTEN_KEEPALIVE double fg_wasm_get_last_frame_ms() { return _emLastFrameMs; }
++EMSCRIPTEN_KEEPALIVE double fg_wasm_get_avg_frame_ms() {
++    return _emFrameCount > 0 ? (_emTotalFrameMs / _emFrameCount) : 0.0;
++}
++EMSCRIPTEN_KEEPALIVE double fg_wasm_get_prop_double(const char* path) {
++    if (!path || !globals || !globals->get_props()) return 0.0;
++    return fgGetDouble(path, 0.0);
++}
++EMSCRIPTEN_KEEPALIVE const char* fg_wasm_get_prop_string(const char* path) {
++    static std::string buf;
++    if (!path || !globals || !globals->get_props()) return "";
++    buf = fgGetString(path, "");
++    return buf.c_str();
++}
++EMSCRIPTEN_KEEPALIVE void fg_wasm_set_prop_double(const char* path, double val) {
++    if (!path || !globals || !globals->get_props()) return;
++    fgSetDouble(path, val);
++}
++}
++
++static void fgEmscriptenMainLoopTick()
++{
++    osgViewer::ViewerBase* viewer_base = globals->get_renderer()->getViewerBase();
++    if (!viewer_base || viewer_base->done()) {
++        emscripten_cancel_main_loop();
++        return;
++    }
++    double t0 = emscripten_get_now();
++    fgRunOneFrame(viewer_base);
++    double dt = emscripten_get_now() - t0;
++    _emFrameCount++;
++    _emLastFrameMs = dt;
++    _emTotalFrameMs += dt;
++    if (_emFrameCount == 1 || _emFrameCount == 10 || _emFrameCount == 30 ||
++        _emFrameCount == 60 || (_emFrameCount % 60 == 0)) {
++        SG_LOG(SG_VIEW, SG_INFO,
++               "[wasm-frame] frame=" << _emFrameCount
++               << " dt_ms=" << dt
++               << " avg_ms=" << (_emTotalFrameMs / _emFrameCount)
++               << " sim_time=" << globals->get_sim_time_sec());
++    }
++}
++#endif
++
+ int fgOSMainLoop()
+ {
+     AffinityControl affinity_control;
+@@ -312,40 +411,14 @@ int fgOSMainLoop()
+         }
+     }
+ 
++#if defined(__EMSCRIPTEN__)
++    SG_LOG(SG_VIEW, SG_INFO, "fgOSMainLoop: starting non-blocking emscripten_set_main_loop");
++    emscripten_set_main_loop(fgEmscriptenMainLoopTick, 0, 1);
++#else
+     while (!viewer_base->done()) {
+-        fgIdleHandler idleFunc = globals->get_renderer()->getEventHandler()->getIdleHandler();
+-        if (idleFunc) {
+-            _lastUpdate.stamp();
+-            (*idleFunc)();
+-            if (fgGetBool("/sim/position-finalized", false)) {
+-                if (simHost && simFrameCount && simTotalHostTime && simFrameResetCount) {
+-                    int curFrameCount = simFrameCount->getIntValue();
+-                    double totalSimTime = simTotalHostTime->getDoubleValue();
+-                    if (simFrameResetCount->getBoolValue()) {
+-                        curFrameCount = 0;
+-                        totalSimTime = 0;
+-                        simFrameResetCount->setBoolValue(false);
+-                    }
+-                    double lastSimFrame_ms = _lastUpdate.elapsedMSec();
+-                    double idle_wait = 0;
+-                    if (frameWait)
+-                        idle_wait = frameWait->getDoubleValue();
+-                    if (lastSimFrame_ms > 0) {
+-                        totalSimTime += lastSimFrame_ms - idle_wait;
+-                        simTotalHostTime->setDoubleValue(totalSimTime);
+-                        curFrameCount++;
+-                        simFrameCount->setIntValue(curFrameCount);
+-                        simHost->setDoubleValue(totalSimTime / curFrameCount);
+-                    }
+-                }
+-            }
+-        }
+-        globals->get_renderer()->update();
+-#ifdef ENABLE_OSGXR
+-        VRManager::instance()->update();
+-#endif
+-        viewer_base->frame(globals->get_sim_time_sec());
++        fgRunOneFrame(viewer_base);
+     }
++#endif
+ 
+     flightgear::addSentryBreadcrumb("main loop exited", "info");
+     return status;
+@@ -375,6 +448,10 @@ void fgOSInit(int* argc, char** argv)
+     cocoaRegisterTerminateHandler();
+ #endif
+ 
++#if defined(__EMSCRIPTEN__)
++    GraphicsWindowEmscripten::registerWSI();
++#endif
++
+     globals->set_renderer(new FGRenderer);
+     globals->get_renderer()->init();
+     WindowSystemAdapter::setWSA(new WindowSystemAdapter);

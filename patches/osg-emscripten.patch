@@ -51,7 +51,7 @@ index 152decd..c99044c 100644
      if (_projectionMatrixUniform) _lastAppliedProgramObject->apply(*_projectionMatrixUniform);
      if (_modelViewProjectionMatrixUniform) _lastAppliedProgramObject->apply(*_modelViewProjectionMatrixUniform);
 diff --git a/src/osgDB/DatabasePager.cpp b/src/osgDB/DatabasePager.cpp
-index 8d09c0b..39de989 100644
+index 8d09c0b..f8487c8 100644
 --- a/src/osgDB/DatabasePager.cpp
 +++ b/src/osgDB/DatabasePager.cpp
 @@ -1552,6 +1552,11 @@ void DatabasePager::requestNode(std::function<void()> loadCallback,
@@ -74,3 +74,51 @@ index 8d09c0b..39de989 100644
          }
      }
  
+@@ -1643,6 +1649,10 @@ void DatabasePager::setDatabasePagerThreadPause(bool pause)
+ 
+ bool DatabasePager::requiresUpdateSceneGraph() const
+ {
++#if defined(__EMSCRIPTEN__)
++    if (_fileRequestQueue.valid() && !_fileRequestQueue->empty())
++        return true;
++#endif
+     return (getDataToMergeListSize()>0);
+ }
+ 
+@@ -1656,6 +1666,36 @@ void DatabasePager::updateSceneGraph(const osg::FrameStamp& frameStamp)
+ #endif
+ 
+     {
++#if defined(__EMSCRIPTEN__)
++        // Drain pending PagedLOD / STG / BTG requests inline on the WebGL2 owner thread
++        // (startThread() is skipped on Emscripten to avoid VFS/pthread deadlocks).
++        int processed = 0;
++        while (processed < 2 && _fileRequestQueue.valid() && !_fileRequestQueue->empty())
++        {
++            osg::ref_ptr<DatabaseRequest> databaseRequest;
++            _fileRequestQueue->takeFirst(databaseRequest);
++            if (!databaseRequest.valid()) break;
++            ++processed;
++
++            osg::ref_ptr<osg::Group> group;
++            if (!databaseRequest->_group.lock(group)) continue;
++
++            const osgDB::Options* opts = databaseRequest->_loadOptions.get();
++            ReaderWriter::ReadResult rr = Registry::instance()->readNode(databaseRequest->_fileName, opts, false);
++            if (rr.validNode())
++            {
++                databaseRequest->_loadedModel = rr.getNode();
++                if (_dataToMergeList.valid())
++                {
++                    _dataToMergeList->add(databaseRequest.get());
++                }
++            }
++            else if (!rr.success())
++            {
++                OSG_INFO << "DatabasePager inline read failed for " << databaseRequest->_fileName << " : " << rr.statusMessage() << std::endl;
++            }
++        }
++#endif
+         removeExpiredSubgraphs(frameStamp);
+ 
+ #if UPDATE_TIMING

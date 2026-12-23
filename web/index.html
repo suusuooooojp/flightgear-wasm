@@ -56,6 +56,167 @@
       line-height: 1.45;
       white-space: pre-wrap;
     }
+    /* Translucent mobile touch controller overlay */
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      margin-bottom: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .canvas-stage canvas {
+      margin-bottom: 0;
+      width: 100%;
+      height: 480px;
+    }
+    .pad-toggle {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 20;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-family: inherit;
+      color: rgba(230, 237, 243, 0.85);
+      background: rgba(13, 17, 23, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      cursor: pointer;
+    }
+    .touch-hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .touch-hud.visible {
+      opacity: 0.72;
+    }
+    .touch-hud.active {
+      opacity: 0.94;
+    }
+    .touch-stick {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      pointer-events: auto;
+      touch-action: none;
+    }
+    .touch-stick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.20);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+    }
+    .touch-stick-label {
+      position: absolute;
+      bottom: 6px;
+      width: 100%;
+      text-align: center;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.65);
+      pointer-events: none;
+    }
+    .touch-throttle {
+      position: absolute;
+      left: 138px;
+      bottom: 18px;
+      height: 104px;
+      width: 34px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 6px 0;
+      box-sizing: border-box;
+      pointer-events: auto;
+      touch-action: none;
+    }
+    .touch-throttle-fill {
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      bottom: 3px;
+      height: 12%;
+      border-radius: 999px;
+      background: rgba(63, 185, 80, 0.35);
+      pointer-events: none;
+    }
+    .touch-throttle span {
+      position: relative;
+      z-index: 2;
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.78);
+      pointer-events: none;
+    }
+    .touch-right {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .touch-row {
+      display: flex;
+      gap: 6px;
+    }
+    .touch-btn {
+      min-width: 38px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      touch-action: none;
+      cursor: pointer;
+    }
+    .touch-btn:active, .touch-btn.pressed {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.48);
+    }
+    @media (max-width: 900px) {
+      body { padding: 8px; }
+      header { flex-wrap: wrap; gap: 6px; font-size: 12px; }
+      .badges span { margin-left: 0; margin-right: 4px; font-size: 10px; }
+      .canvas-stage canvas { height: min(56vh, 420px); }
+      .touch-stick { width: 96px; height: 96px; left: 10px; bottom: 10px; }
+      .touch-stick-knob { width: 36px; height: 36px; }
+      .touch-throttle { left: 116px; bottom: 12px; height: 92px; width: 30px; }
+      .touch-right { right: 10px; bottom: 10px; }
+      .touch-btn { min-width: 34px; height: 30px; font-size: 10px; }
+    }
   </style>
 </head>
 <body>
@@ -68,7 +229,40 @@
     </div>
   </header>
 
-  <canvas id="canvas" width="960" height="480" oncontextmenu="event.preventDefault()"></canvas>
+  <div class="canvas-stage">
+    <canvas id="canvas" width="960" height="480" oncontextmenu="event.preventDefault()"></canvas>
+    <button id="pad-toggle" class="pad-toggle" type="button" aria-label="Toggle touch controller">PAD</button>
+    <div id="touch-hud" class="touch-hud" aria-hidden="true">
+      <div id="touch-stick" class="touch-stick">
+        <div id="touch-stick-knob" class="touch-stick-knob"></div>
+        <div class="touch-stick-label">PITCH / ROLL</div>
+      </div>
+      <div id="touch-throttle" class="touch-throttle" title="Throttle">
+        <div id="touch-throttle-fill" class="touch-throttle-fill"></div>
+        <span>THR</span>
+      </div>
+      <div class="touch-right">
+        <div class="touch-row">
+          <button class="touch-btn" type="button" data-action="look-up">▲</button>
+          <button class="touch-btn" type="button" data-action="zoom-in">＋</button>
+        </div>
+        <div class="touch-row">
+          <button class="touch-btn" type="button" data-action="look-left">◀</button>
+          <button class="touch-btn" type="button" data-action="view-reset">●</button>
+          <button class="touch-btn" type="button" data-action="look-right">▶</button>
+        </div>
+        <div class="touch-row">
+          <button class="touch-btn" type="button" data-action="look-down">▼</button>
+          <button class="touch-btn" type="button" data-action="zoom-out">－</button>
+        </div>
+        <div class="touch-row">
+          <button class="touch-btn" type="button" data-key="KeyB">BRK</button>
+          <button class="touch-btn" type="button" data-action="rudder-l">R-</button>
+          <button class="touch-btn" type="button" data-action="rudder-r">R+</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <pre id="log"></pre>
 
   <script>
@@ -315,6 +509,174 @@
       script.src = useOffscreen ? '/fgfs-offscreen.js' : '/fgfs.js';
       console.log('[fg-loader] mode=' + (useOffscreen ? 'offscreen-worker' : 'main-thread') + ' src=' + script.src);
       document.body.appendChild(script);
+    })();
+  </script>
+  <script>
+    (() => {
+      const hud = document.getElementById('touch-hud');
+      const toggleBtn = document.getElementById('pad-toggle');
+      const stick = document.getElementById('touch-stick');
+      const knob = document.getElementById('touch-stick-knob');
+      const throttle = document.getElementById('touch-throttle');
+      const throttleFill = document.getElementById('touch-throttle-fill');
+      if (!hud || !toggleBtn || !stick || !knob || !throttle || !throttleFill) return;
+
+      const p = new URLSearchParams(window.location.search);
+      const isTouch = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+        (window.innerWidth <= 900) || (navigator.maxTouchPoints > 0);
+      let hudVisible = p.get('controls') === '1' || (p.get('controls') !== '0' && isTouch);
+
+      function applyHudVisibility() {
+        hud.classList.toggle('visible', hudVisible);
+        hud.setAttribute('aria-hidden', hudVisible ? 'false' : 'true');
+        toggleBtn.textContent = hudVisible ? 'PAD ON' : 'PAD';
+      }
+      applyHudVisibility();
+      toggleBtn.addEventListener('click', () => {
+        hudVisible = !hudVisible;
+        applyHudVisibility();
+      });
+
+      function setProp(path, val) {
+        const M = window.Module;
+        if (M && typeof M._fg_wasm_set_prop_double === 'function' && M.stringToUTF8) {
+          try {
+            const len = M.lengthBytesUTF8(path) + 1;
+            const ptr = M._malloc(len);
+            M.stringToUTF8(path, ptr, len);
+            M._fg_wasm_set_prop_double(ptr, val);
+            M._free(ptr);
+            return true;
+          } catch (_) {}
+        }
+        return false;
+      }
+
+      function dispatchKey(code, type) {
+        const keyMap = {
+          ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown',
+          ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight',
+          KeyB: 'b', PageUp: 'PageUp', PageDown: 'PageDown'
+        };
+        document.dispatchEvent(new KeyboardEvent(type, {
+          key: keyMap[code] || code, code, bubbles: true, cancelable: true
+        }));
+      }
+
+      // Virtual Pitch/Roll stick
+      let stickActive = false;
+      let activeStickKeys = new Set();
+      function updateStickKeys(nx, ny) {
+        const want = new Set();
+        if (nx < -0.35) want.add('ArrowLeft');
+        if (nx > 0.35) want.add('ArrowRight');
+        if (ny < -0.35) want.add('ArrowUp');
+        if (ny > 0.35) want.add('ArrowDown');
+        for (const k of activeStickKeys) {
+          if (!want.has(k)) { dispatchKey(k, 'keyup'); activeStickKeys.delete(k); }
+        }
+        for (const k of want) {
+          if (!activeStickKeys.has(k)) { dispatchKey(k, 'keydown'); activeStickKeys.add(k); }
+        }
+      }
+      function handleStick(clientX, clientY) {
+        const r = stick.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const maxR = r.width * 0.38;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+        knob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+        const nx = dx / maxR;
+        const ny = dy / maxR;
+        if (!setProp('/controls/flight/aileron', nx) || !setProp('/controls/flight/elevator', -ny)) {
+          updateStickKeys(nx, ny);
+        }
+      }
+      function releaseStick() {
+        stickActive = false;
+        hud.classList.remove('active');
+        knob.style.transform = 'translate(-50%, -50%)';
+        setProp('/controls/flight/aileron', 0);
+        setProp('/controls/flight/elevator', 0);
+        updateStickKeys(0, 0);
+      }
+      stick.addEventListener('pointerdown', (e) => {
+        stickActive = true;
+        hud.classList.add('active');
+        stick.setPointerCapture(e.pointerId);
+        handleStick(e.clientX, e.clientY);
+      });
+      stick.addEventListener('pointermove', (e) => {
+        if (stickActive) handleStick(e.clientX, e.clientY);
+      });
+      stick.addEventListener('pointerup', releaseStick);
+      stick.addEventListener('pointercancel', releaseStick);
+
+      // Throttle slider
+      let thrActive = false;
+      function handleThrottle(clientY) {
+        const r = throttle.getBoundingClientRect();
+        const t = Math.max(0, Math.min(1, 1 - (clientY - r.top) / r.height));
+        throttleFill.style.height = `${Math.max(8, Math.round(t * 100))}%`;
+        setProp('/controls/engines/engine[0]/throttle', t);
+      }
+      throttle.addEventListener('pointerdown', (e) => {
+        thrActive = true;
+        hud.classList.add('active');
+        throttle.setPointerCapture(e.pointerId);
+        handleThrottle(e.clientY);
+      });
+      throttle.addEventListener('pointermove', (e) => {
+        if (thrActive) handleThrottle(e.clientY);
+      });
+      throttle.addEventListener('pointerup', () => { thrActive = false; hud.classList.remove('active'); });
+      throttle.addEventListener('pointercancel', () => { thrActive = false; hud.classList.remove('active'); });
+
+      // Camera view & quick action buttons
+      let camH = 0, camP = 0, camFov = 60;
+      function applyCam() {
+        const M = window.Module;
+        if (M && typeof M._fg_wasm_set_camera_view === 'function') {
+          try { M._fg_wasm_set_camera_view(camH, camP, camFov); } catch (_) {}
+        }
+      }
+      hud.querySelectorAll('.touch-btn').forEach((btn) => {
+        const action = btn.dataset.action;
+        const keyCode = btn.dataset.key;
+        let timer = null;
+        const step = () => {
+          if (action === 'look-left') { camH -= 8; applyCam(); }
+          else if (action === 'look-right') { camH += 8; applyCam(); }
+          else if (action === 'look-up') { camP = Math.min(80, camP + 6); applyCam(); }
+          else if (action === 'look-down') { camP = Math.max(-80, camP - 6); applyCam(); }
+          else if (action === 'zoom-in') { camFov = Math.max(20, camFov - 4); applyCam(); }
+          else if (action === 'zoom-out') { camFov = Math.min(100, camFov + 4); applyCam(); }
+          else if (action === 'view-reset') { camH = 0; camP = 0; camFov = 60; applyCam(); }
+          else if (action === 'rudder-l') { setProp('/controls/flight/rudder', -0.6); }
+          else if (action === 'rudder-r') { setProp('/controls/flight/rudder', 0.6); }
+        };
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          hud.classList.add('active');
+          btn.classList.add('pressed');
+          if (keyCode) { dispatchKey(keyCode, 'keydown'); return; }
+          step();
+          if (action !== 'view-reset') timer = setInterval(step, 90);
+        });
+        const stop = () => {
+          btn.classList.remove('pressed');
+          hud.classList.remove('active');
+          if (timer) { clearInterval(timer); timer = null; }
+          if (keyCode) dispatchKey(keyCode, 'keyup');
+          if (action === 'rudder-l' || action === 'rudder-r') setProp('/controls/flight/rudder', 0);
+        };
+        btn.addEventListener('pointerup', stop);
+        btn.addEventListener('pointercancel', stop);
+        btn.addEventListener('pointerleave', stop);
+      });
     })();
   </script>
 </body>

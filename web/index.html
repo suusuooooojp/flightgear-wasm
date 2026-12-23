@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FlightGear WebAssembly (Emscripten / WebGL2)</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #0d1117;
+      color: #e6edf3;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #30363d;
+      padding-bottom: 8px;
+    }
+    .badges span {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-left: 6px;
+      background: #21262d;
+      border: 1px solid #30363d;
+    }
+    .ok { color: #3fb950; border-color: #238636 !important; }
+    .warn { color: #d29922; border-color: #9e6a03 !important; }
+    .err { color: #f85149; border-color: #da3633 !important; }
+    canvas {
+      width: 100%;
+      max-width: 960px;
+      height: 480px;
+      background: #000;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 12px;
+    }
+    pre#log {
+      background: #010409;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 12px;
+      height: 260px;
+      overflow: auto;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>FlightGear 2024.2.0 (WASM)</strong> — Emscripten / WebGL2 / OpenAL Web Audio</div>
+    <div class="badges">
+      <span id="badge-coi">COI: checking</span>
+      <span id="badge-webgl2">WebGL2: checking</span>
+      <span id="badge-status">Status: booting</span>
+    </div>
+  </header>
+
+  <canvas id="canvas" width="960" height="480" oncontextmenu="event.preventDefault()"></canvas>
+  <pre id="log"></pre>
+
+  <script>
+    const logEl = document.getElementById('log');
+    const badgeCOI = document.getElementById('badge-coi');
+    const badgeGL = document.getElementById('badge-webgl2');
+    const badgeStatus = document.getElementById('badge-status');
+
+    function appendLog(prefix, text) {
+      const line = `[${prefix}] ${text}\n`;
+      logEl.textContent += line;
+      logEl.scrollTop = logEl.scrollHeight;
+      if (prefix === 'stderr') console.error(line.trim());
+      else console.log(line.trim());
+    }
+
+    window.addEventListener('error', (e) => {
+      appendLog('window.error', `${e.message} @ ${e.filename}:${e.lineno}:${e.colno}`);
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      appendLog('unhandledrejection', String(e.reason && (e.reason.stack || e.reason)));
+    });
+
+    // Check SharedArrayBuffer / COOP+COEP isolation
+    const coi = !!window.crossOriginIsolated && typeof SharedArrayBuffer !== 'undefined';
+    badgeCOI.textContent = coi ? 'COI: isolated (SAB OK)' : 'COI: NOT isolated';
+    badgeCOI.className = coi ? 'ok' : 'err';
+    appendLog('env', `crossOriginIsolated=${window.crossOriginIsolated} SharedArrayBuffer=${typeof SharedArrayBuffer}`);
+
+    // Check WebGL2 capability
+    const canvas = document.getElementById('canvas');
+    const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, stencil: true });
+    badgeGL.textContent = gl ? 'WebGL2: OK' : 'WebGL2: unavailable';
+    badgeGL.className = gl ? 'ok' : 'warn';
+    if (gl) {
+      appendLog('webgl2', `renderer=${gl.getParameter(gl.RENDERER)} version=${gl.getParameter(gl.VERSION)}`);
+    } else {
+      appendLog('webgl2', 'WebGL2 context unavailable');
+    }
+
+    const params = new URLSearchParams(location.search);
+    const fgArgs = params.get('args')
+      ? params.get('args').split(' ').filter(Boolean)
+      : ['--fg-root=/fgdata', '--fg-aircraft=/fgdata/Aircraft', '--aircraft=ufo', '--version'];
+
+    const FGDATA_FILES = [
+      'version',
+      'defaults.xml',
+      'options.xml',
+      'Aircraft/ufo/ufo-set.xml'
+    ];
+
+    window.Module = {
+      canvas,
+      arguments: fgArgs,
+      print: (text) => appendLog('stdout', text),
+      printErr: (text) => appendLog('stderr', text),
+      setStatus: (text) => {
+        badgeStatus.textContent = `Status: ${text || 'running'}`;
+        if (text) appendLog('status', text);
+      },
+      onAbort: (what) => {
+        badgeStatus.textContent = 'Status: aborted';
+        badgeStatus.className = 'err';
+        appendLog('abort', String(what));
+      },
+      onExit: (code) => {
+        badgeStatus.textContent = `Status: exited (${code})`;
+        badgeStatus.className = code === 0 ? 'ok' : 'warn';
+        appendLog('exit', `fgfs exited with code ${code}`);
+      },
+      onRuntimeInitialized: () => {
+        badgeStatus.textContent = 'Status: runtime initialized';
+        badgeStatus.className = 'ok';
+        appendLog('runtime', 'WebAssembly runtime initialized');
+      },
+      postRun: [() => {
+        appendLog('runtime', 'postRun reached');
+      }],
+      preRun: [
+        () => {
+          Module.addRunDependency('fgdata-preload');
+          const FS = Module.FS;
+          try { FS.mkdirTree('/fgdata/Nasal'); } catch (_) {}
+          try { FS.mkdirTree('/fgdata/Aircraft/ufo'); } catch (_) {}
+          try { FS.mkdirTree('/fgdata/Translations/default'); } catch (_) {}
+          try {
+            FS.mkdirTree('/fgdata_persist');
+            FS.mount(Module.IDBFS, {}, '/fgdata_persist');
+          } catch (e) {
+            appendLog('idbfs', `mount warning: ${e}`);
+          }
+          Promise.all(
+            FGDATA_FILES.map(async (rel) => {
+              const resp = await fetch(`/fgdata/${rel}`);
+              if (!resp.ok) throw new Error(`HTTP ${resp.status} for /fgdata/${rel}`);
+              const data = new Uint8Array(await resp.arrayBuffer());
+              FS.writeFile(`/fgdata/${rel}`, data);
+              appendLog('vfs', `mounted /fgdata/${rel} (${data.byteLength} bytes)`);
+            })
+          )
+            .then(() => {
+              appendLog('vfs', 'minimal FGData subset ready');
+              Module.removeRunDependency('fgdata-preload');
+            })
+            .catch((err) => {
+              appendLog('stderr', `FGData preload failed: ${err}`);
+              Module.removeRunDependency('fgdata-preload');
+            });
+        }
+      ]
+    };
+  </script>
+  <script async src="/fgfs.js"></script>
+</body>
+</html>

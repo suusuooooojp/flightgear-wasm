@@ -19,5 +19,5 @@ Porting [FlightGear](https://gitlab.com/flightgear/flightgear) (`next`, 2024.2.0
 - [x] M2: Emscripten C++ dependencies (`zlib`, `libpng`, `libjpeg-turbo`, `freetype`, `xz/liblzma`, `nlohmann_json`, `fmt`, `c-ares`, `curl`, `openal-soft`, etc.)
 - [x] M3: OpenSceneGraph (FG fork) static GLES3/WebGL2 build
 - [x] M4: SimGear static build
-- [ ] M5: FlightGear Release link (`.html`/`.js`/`.wasm`)
+- [x] M5: FlightGear Release link (`.html`/`.js`/`.wasm`)
 - [ ] M6: Minimal FGData packaging + COOP/COEP server + headless Chrome verification

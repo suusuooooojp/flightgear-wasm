@@ -1,0 +1,113 @@
+diff --git a/3rdparty/hts_engine_API/lib/HTS_misc.c b/3rdparty/hts_engine_API/lib/HTS_misc.c
+index d4ff2d4..789eace 100755
+--- a/3rdparty/hts_engine_API/lib/HTS_misc.c
++++ b/3rdparty/hts_engine_API/lib/HTS_misc.c
+@@ -282,7 +282,9 @@ size_t HTS_ftell(HTS_File * fp)
+    } else if (fp->type == HTS_FILE) {
+       fpos_t pos;
+       fgetpos((FILE *) fp->pointer, &pos);
+-#if defined(_WIN32) || defined(__CYGWIN__) || defined(__APPLE__) || defined(__FreeBSD__) || defined(__ANDROID__) || defined(__OpenBSD__)
++#if defined(__EMSCRIPTEN__)
++      return (size_t) ftello((FILE *) fp->pointer);
++#elif defined(_WIN32) || defined(__CYGWIN__) || defined(__APPLE__) || defined(__FreeBSD__) || defined(__ANDROID__) || defined(__OpenBSD__)
+       return (size_t) pos;
+ #else
+       return (size_t) pos.__pos;
+diff --git a/src/FDM/JSBSim/input_output/FGfdmSocket.cpp b/src/FDM/JSBSim/input_output/FGfdmSocket.cpp
+index e7db133..513fa37 100644
+--- a/src/FDM/JSBSim/input_output/FGfdmSocket.cpp
++++ b/src/FDM/JSBSim/input_output/FGfdmSocket.cpp
+@@ -1,3 +1,4 @@
++#include <sys/select.h>
+ /*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ 
+  Module:       FGfdmSocket.cpp
+diff --git a/src/Main/MultipleInstanceLock.cxx b/src/Main/MultipleInstanceLock.cxx
+index 6094a12..30df949 100644
+--- a/src/Main/MultipleInstanceLock.cxx
++++ b/src/Main/MultipleInstanceLock.cxx
+@@ -1,3 +1,4 @@
++#include <fcntl.h>
+ // SPDX-FileCopyrightText: 2025 James Turner
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ 
+diff --git a/src/Main/bootstrap.cxx b/src/Main/bootstrap.cxx
+index 23c2b4a..4361acd 100755
+--- a/src/Main/bootstrap.cxx
++++ b/src/Main/bootstrap.cxx
+@@ -175,7 +175,7 @@ bool checkUniversalCRTVersion()
+ 
+ #endif
+ 
+-#if defined(__GNUC__)
++#if defined(__GNUC__) && !defined(__EMSCRIPTEN__)
+ #include <execinfo.h>
+ #include <cxxabi.h>
+ void segfault_handler(int signo) {
+@@ -305,7 +305,9 @@ int main ( int argc, char **argv )
+ // happened, so is disabled.
+ #if !defined(SG_WINDOWS) && !defined(NDEBUG) && !defined(__OpenBSD__)
+     if (!flightgear::isSentryEnabled()) {
+-        signal(SIGSEGV, segfault_handler);
++        #ifndef __EMSCRIPTEN__
++  signal(SIGSEGV, segfault_handler);
++#endif
+     }
+ #endif
+ 
+diff --git a/src/Scripting/NasalCanvas.cxx b/src/Scripting/NasalCanvas.cxx
+index 87307cf..8fd4fcc 100644
+--- a/src/Scripting/NasalCanvas.cxx
++++ b/src/Scripting/NasalCanvas.cxx
+@@ -27,7 +27,9 @@
+ #include <simgear/canvas/elements/CanvasElement.hxx>
+ #include <simgear/canvas/elements/CanvasImage.hxx>
+ #include <simgear/canvas/elements/CanvasMap.hxx>
++#ifdef SG_HAVE_PANGO
+ #include <simgear/canvas/elements/CanvasRichText.hxx>
++#endif
+ #include <simgear/canvas/elements/CanvasText.hxx>
+ #include <simgear/canvas/events/CanvasKeyBinding.hxx>
+ #include <simgear/canvas/events/CustomEvent.hxx>
+@@ -70,7 +72,9 @@ typedef nasal::Ghost<sc::ElementPtr> NasalElement;
+ typedef nasal::Ghost<sc::GroupPtr> NasalGroup;
+ typedef nasal::Ghost<sc::MapPtr> NasalMap;
+ typedef nasal::Ghost<sc::TextPtr> NasalText;
++#ifdef SG_HAVE_PANGO
+ typedef nasal::Ghost<sc::RichTextPtr> NasalRichText;
++#endif
+ using NasalFontMetrics = nasal::Ghost<sc::FontMetricsRef>;
+ typedef nasal::Ghost<sc::ImagePtr> NasalImage;
+ 
+@@ -569,6 +573,7 @@ static naRef f_newKeyBinding(const nasal::CallContext& ctx)
+     return ctx.to_nasal(new sc::KeyBinding);
+ }
+ 
++#ifdef SG_HAVE_PANGO
+ static naRef f_richtext_width(sc::RichText& text, const nasal::CallContext& ctx)
+ {
+     return ctx.to_nasal(text.width());
+@@ -577,6 +582,7 @@ static naRef f_richtext_height(sc::RichText& text, const nasal::CallContext& ctx
+ {
+     return ctx.to_nasal(text.height());
+ }
++#endif
+ 
+ static naRef f_newFontMetrics(const nasal::CallContext& ctx)
+ {
+@@ -731,6 +737,7 @@ naRef initNasalCanvas(naRef globals, naContext c)
+       .method("horizontalAdvance", &sc::FontMetrics::horizontalAdvance);
+   canvas_module.set("_newFontMetrics", &f_newFontMetrics);
+ 
++#ifdef SG_HAVE_PANGO
+   NasalRichText::init("canvas.RichText")
+       .bases<NasalElement>()
+       .method("text", &sc::RichText::text)
+@@ -755,6 +762,7 @@ naRef initNasalCanvas(naRef globals, naContext c)
+       .method("moveCursor", &sc::RichText::moveCursor)
+       .method("insertAtCursor", &sc::RichText::insertAtCursor)
+       .method("removeAtCursor", &sc::RichText::removeAtCursor);
++#endif
+ 
+   NasalImage::init("canvas.Image")
+       .bases<NasalElement>()

@@ -369,6 +369,33 @@ index 5ec4911..2d631c0 100644
    int retcode;
    // POSIX.1-2001 and POSIX.1-2008
    retcode = strerror_r(errnum, buf, sizeof(buf));
+diff --git a/simgear/scene/material/Effect.cxx b/simgear/scene/material/Effect.cxx
+index ffdfe55..96910ec 100644
+--- a/simgear/scene/material/Effect.cxx
++++ b/simgear/scene/material/Effect.cxx
+@@ -340,6 +340,22 @@ int Effect::getGenerator(Effect::Generator what) const
+ 
+ Technique* Effect::chooseTechnique(RenderInfo* info, const std::string &scheme)
+ {
++#if defined(__EMSCRIPTEN__)
++    if (!_isRealized && root.valid()) {
++        osg::ref_ptr<SGReaderWriterOptions> opts = SGReaderWriterOptions::copyOrCreate(osgDB::Registry::instance()->getOptions());
++        if (opts.valid()) {
++            const auto& dpl = opts->getDatabasePathList();
++            if (std::find(dpl.begin(), dpl.end(), std::string("/fgdata")) == dpl.end()) {
++                opts->getDatabasePathList().push_back("/fgdata");
++            }
++        }
++        try {
++            realizeTechniques(opts.get());
++        } catch (const std::exception& e) {
++            fprintf(stderr, "[effect-wasm] realizeTechniques failed for '%s': %s\n", getName().c_str(), e.what());
++        }
++    }
++#endif
+     for (auto& technique : techniques) {
+         if ((technique->valid(info) == Technique::VALID) &&
+             (technique->getScheme() == scheme))
 diff --git a/simgear/scene/util/SGImageUtils.cxx b/simgear/scene/util/SGImageUtils.cxx
 index 0d49ec7..401f4ce 100644
 --- a/simgear/scene/util/SGImageUtils.cxx

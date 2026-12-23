@@ -13,6 +13,57 @@ index d4ff2d4..789eace 100755
        return (size_t) pos;
  #else
        return (size_t) pos.__pos;
+diff --git a/src/EmbeddedResources/CMakeLists.txt b/src/EmbeddedResources/CMakeLists.txt
+index 3872a26..aba8993 100644
+--- a/src/EmbeddedResources/CMakeLists.txt
++++ b/src/EmbeddedResources/CMakeLists.txt
+@@ -20,22 +20,30 @@ if(MSVC)
+   endif()
+ endif()
+ 
+-add_custom_command(
+-    COMMAND
+-      fgrcc --root=${PROJECT_SOURCE_DIR}
+-            --output-cpp-file=${CMAKE_CURRENT_BINARY_DIR}/FlightGear-resources.cxx
+-            --init-func-name=initFlightGearEmbeddedResources
+-            --output-header-file=${CMAKE_CURRENT_BINARY_DIR}/FlightGear-resources.hxx
+-            --output-header-identifier=_FG_FLIGHTGEAR_EMBEDDED_RESOURCES
+-            ${CMAKE_CURRENT_SOURCE_DIR}/FlightGear-resources.xml
+-    OUTPUT
+-      ${CMAKE_CURRENT_BINARY_DIR}/FlightGear-resources.cxx
+-      ${CMAKE_CURRENT_BINARY_DIR}/FlightGear-resources.hxx
+-    MAIN_DEPENDENCY
+-      fgrcc ${CMAKE_CURRENT_SOURCE_DIR}/FlightGear-resources.xml
+-    COMMENT
+-      "Re-generating embedded resources"
+-)
++if(EMSCRIPTEN)
++  # FlightGear-resources.xml is empty; avoid running WASM fgrcc under Node without NODERAWFS
++  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/FlightGear-resources.hxx"
++    "#ifndef _FG_FLIGHTGEAR_EMBEDDED_RESOURCES\n#define _FG_FLIGHTGEAR_EMBEDDED_RESOURCES\nvoid initFlightGearEmbeddedResources();\n#endif\n")
++  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/FlightGear-resources.cxx"
++    "#include \"FlightGear-resources.hxx\"\nvoid initFlightGearEmbeddedResources() {}\n")
++else()
++  add_custom_command(
++      COMMAND
++        fgrcc --root=${PROJECT_SOURCE_DIR}
++              --output-cpp-file=${CMAKE_CURRENT_BINARY_DIR}/FlightGear-resources.cxx
++              --init-func-name=initFlightGearEmbeddedResources
++              --output-header-file=${CMAKE_CURRENT_BINARY_DIR}/FlightGear-resources.hxx
++              --output-header-identifier=_FG_FLIGHTGEAR_EMBEDDED_RESOURCES
++              ${CMAKE_CURRENT_SOURCE_DIR}/FlightGear-resources.xml
++      OUTPUT
++        ${CMAKE_CURRENT_BINARY_DIR}/FlightGear-resources.cxx
++        ${CMAKE_CURRENT_BINARY_DIR}/FlightGear-resources.hxx
++      MAIN_DEPENDENCY
++        fgrcc ${CMAKE_CURRENT_SOURCE_DIR}/FlightGear-resources.xml
++      COMMENT
++        "Re-generating embedded resources"
++  )
++endif()
+ 
+ # set automatically by add_custom_command? 
+ #set_source_files_properties(${EMBEDDED_RESOURCE_SOURCES} PROPERTIES GENERATED TRUE)
 diff --git a/src/FDM/JSBSim/input_output/FGfdmSocket.cpp b/src/FDM/JSBSim/input_output/FGfdmSocket.cpp
 index e7db133..513fa37 100644
 --- a/src/FDM/JSBSim/input_output/FGfdmSocket.cpp
@@ -22,6 +73,37 @@ index e7db133..513fa37 100644
  /*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
  
   Module:       FGfdmSocket.cpp
+diff --git a/src/Main/CMakeLists.txt b/src/Main/CMakeLists.txt
+index 7ec3e66..fbe84fe 100644
+--- a/src/Main/CMakeLists.txt
++++ b/src/Main/CMakeLists.txt
+@@ -104,6 +104,26 @@ export_debug_symbols(fgfs)
+ # Additional search paths for includes.
+ setup_fgfs_includes(fgfs)
+ 
++if(EMSCRIPTEN)
++  set(_OSG_PLUGIN_DIR "${CMAKE_INSTALL_PREFIX}/lib/osgPlugins-${OPENSCENEGRAPH_VERSION}")
++  target_link_libraries(fgfs PRIVATE
++    "${_OSG_PLUGIN_DIR}/libosgdb_png.a"
++    "${_OSG_PLUGIN_DIR}/libosgdb_jpeg.a"
++    "${_OSG_PLUGIN_DIR}/libosgdb_freetype.a"
++    "${_OSG_PLUGIN_DIR}/libosgdb_rgb.a"
++    "${_OSG_PLUGIN_DIR}/libosgdb_tga.a"
++    "${_OSG_PLUGIN_DIR}/libosgdb_dds.a"
++    "${_OSG_PLUGIN_DIR}/libosgdb_txf.a"
++    "${_OSG_PLUGIN_DIR}/libosgdb_osg.a"
++    "${_OSG_PLUGIN_DIR}/libosgdb_zip.a"
++    "${CMAKE_INSTALL_PREFIX}/lib/libpng.a"
++    "${CMAKE_INSTALL_PREFIX}/lib/libjpeg.a"
++    "${CMAKE_INSTALL_PREFIX}/lib/libfreetype.a"
++    "${CMAKE_INSTALL_PREFIX}/lib/libz.a"
++  )
++endif()
++
++
+ # installation of fgfs is handled in Installation.cmake
+ # order is very important for correct macOS bundle assembly
+ 
 diff --git a/src/Main/MultipleInstanceLock.cxx b/src/Main/MultipleInstanceLock.cxx
 index 6094a12..30df949 100644
 --- a/src/Main/MultipleInstanceLock.cxx
@@ -218,22 +300,38 @@ index 433f01e..1bb455f 100644
 diff --git a/src/Viewer/fg_os_osgviewer.cxx b/src/Viewer/fg_os_osgviewer.cxx
 old mode 100755
 new mode 100644
-index 30fb86a..45c8d06
+index 30fb86a..1a98d09
 --- a/src/Viewer/fg_os_osgviewer.cxx
 +++ b/src/Viewer/fg_os_osgviewer.cxx
-@@ -58,6 +58,11 @@
+@@ -58,6 +58,27 @@
      #include <unistd.h>
  #endif
  
 +#if defined(__EMSCRIPTEN__)
 +#include <emscripten.h>
 +#include "GraphicsWindowEmscripten.hxx"
++#include <osgDB/Registry>
++// Force static OSG & SimGear plugins to be linked & registered for WASM
++USE_OSGPLUGIN(png)
++USE_OSGPLUGIN(jpeg)
++USE_OSGPLUGIN(freetype)
++USE_OSGPLUGIN(rgb)
++USE_OSGPLUGIN(tga)
++USE_OSGPLUGIN(dds)
++USE_OSGPLUGIN(txf)
++USE_OSGPLUGIN(osg)
++USE_OSGPLUGIN(zip)
++USE_OSGPLUGIN(ac)
++USE_OSGPLUGIN(gltf)
++USE_OSGPLUGIN(stg)
++USE_OSGPLUGIN(btg)
++USE_OSGPLUGIN(spt)
 +#endif
 +
  using namespace std;
  using namespace flightgear;
  using namespace osg;
-@@ -116,6 +121,12 @@ void fgOSOpenWindow()
+@@ -116,6 +137,12 @@ void fgOSOpenWindow()
          std::string mode;
          mode = fgGetString("/sim/rendering/multithreading-mode", "SingleThreaded");
          SG_LOG(SG_VIEW, SG_INFO, "mode=" << mode);
@@ -246,7 +344,7 @@ index 30fb86a..45c8d06
          if (mode == "AutomaticSelection")
              viewer->setThreadingModel(osgViewer::Viewer::AutomaticSelection);
          else if (mode == "CullDrawThreadPerContext")
-@@ -126,6 +137,7 @@ void fgOSOpenWindow()
+@@ -126,6 +153,7 @@ void fgOSOpenWindow()
              viewer->setThreadingModel(osgViewer::Viewer::CullThreadPerCameraDrawThreadPerContext);
          else
              viewer->setThreadingModel(osgViewer::Viewer::SingleThreaded);
@@ -254,7 +352,7 @@ index 30fb86a..45c8d06
  
          WindowBuilder::initWindowBuilder();
          CameraGroup::buildDefaultGroup(view);
-@@ -291,6 +303,129 @@ struct AffinityControl : SGPropertyChangeListener {
+@@ -291,6 +319,129 @@ struct AffinityControl : SGPropertyChangeListener {
  };
  
  
@@ -384,7 +482,7 @@ index 30fb86a..45c8d06
  int fgOSMainLoop()
  {
      AffinityControl affinity_control;
-@@ -312,40 +447,14 @@ int fgOSMainLoop()
+@@ -312,40 +463,14 @@ int fgOSMainLoop()
          }
      }
  
@@ -431,7 +529,7 @@ index 30fb86a..45c8d06
  
      flightgear::addSentryBreadcrumb("main loop exited", "info");
      return status;
-@@ -375,6 +484,10 @@ void fgOSInit(int* argc, char** argv)
+@@ -375,6 +500,10 @@ void fgOSInit(int* argc, char** argv)
      cocoaRegisterTerminateHandler();
  #endif
  

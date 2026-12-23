@@ -20,23 +20,15 @@ index 1822360..7b7eb11 100644
      if (!sProcAddressInitialized)
      {
 diff --git a/src/osg/State.cpp b/src/osg/State.cpp
-index 152decd..6a1549a 100644
+index 152decd..c99044c 100644
 --- a/src/osg/State.cpp
 +++ b/src/osg/State.cpp
-@@ -1223,6 +1223,17 @@ void State::applyModelViewAndProjectionUniformsIfRequired()
+@@ -1223,6 +1223,9 @@ void State::applyModelViewAndProjectionUniformsIfRequired()
  {
      if (!_lastAppliedProgramObject) return;
  
 +#if defined(__EMSCRIPTEN__)
 +    updateModelViewAndProjectionMatrixUniforms();
-+    static int _emMvpLog = 0;
-+    if (_emMvpLog < 2) {
-+        _emMvpLog++;
-+        OSG_WARN << "[wasm-mvp] mv=" << (*_modelView)(0,0) << "," << (*_modelView)(1,1) << "," << (*_modelView)(2,2) << "," << (*_modelView)(3,3)
-+                 << " mvT=" << (*_modelView)(3,0) << "," << (*_modelView)(3,1) << "," << (*_modelView)(3,2)
-+                 << " proj=" << (*_projection)(0,0) << "," << (*_projection)(1,1) << "," << (*_projection)(2,2) << "," << (*_projection)(2,3) << "," << (*_projection)(3,2) << "," << (*_projection)(3,3)
-+                 << std::endl;
-+    }
 +#endif
      if (_modelViewMatrixUniform.valid()) _lastAppliedProgramObject->apply(*_modelViewMatrixUniform);
      if (_projectionMatrixUniform) _lastAppliedProgramObject->apply(*_projectionMatrixUniform);

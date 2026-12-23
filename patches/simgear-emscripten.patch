@@ -444,6 +444,19 @@ index d930b7b..aa3b5de 100644
  #cmakedefine SG_PANGO_WITH_WRAP_NONE
 +
 +#cmakedefine SG_HAVE_PANGO
+diff --git a/simgear/sound/soundmgr_openal.cxx b/simgear/sound/soundmgr_openal.cxx
+index 85a4cfb..200e1d0 100644
+--- a/simgear/sound/soundmgr_openal.cxx
++++ b/simgear/sound/soundmgr_openal.cxx
+@@ -225,7 +225,7 @@ void SGSoundMgr::init()
+     alListenerfv( AL_VELOCITY, SGVec3f::zeros().data() );
+ 
+     alDopplerFactor(1.0f);
+-    alDopplerVelocity(_sound_velocity);
++    alSpeedOfSound(_sound_velocity);
+ 
+     _block_support = alIsExtensionPresent((ALchar *)"AL_SOFT_block_alignment");
+ 
 diff --git a/simgear/structure/subsystem_mgr.cxx b/simgear/structure/subsystem_mgr.cxx
 index 5ec9aee..2f54c75 100644
 --- a/simgear/structure/subsystem_mgr.cxx

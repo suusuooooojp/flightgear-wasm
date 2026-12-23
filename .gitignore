@@ -1,0 +1,9 @@
+build/
+install/
+src/
+emsdk/
+fgdata/
+*.wasm
+*.data
+*.log
+.env*

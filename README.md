@@ -16,7 +16,7 @@ Porting [FlightGear](https://gitlab.com/flightgear/flightgear) (`next`, 2024.2.0
 
 ## Milestones
 - [x] M1: Toolchain setup (`cmake 4.5.1`, `ninja 1.13.2`, `emcc 7.0.5`) & source checkouts
-- [ ] M2: Emscripten C++ dependencies (`zlib`, `libpng`, `libjpeg-turbo`, `freetype`, `xz/liblzma`, `nlohmann_json`, `fmt`, `c-ares`, `curl`, `openal-soft`, etc.)
+- [x] M2: Emscripten C++ dependencies (`zlib`, `libpng`, `libjpeg-turbo`, `freetype`, `xz/liblzma`, `nlohmann_json`, `fmt`, `c-ares`, `curl`, `openal-soft`, etc.)
 - [ ] M3: OpenSceneGraph (FG fork) static GLES3/WebGL2 build
 - [ ] M4: SimGear static build
 - [ ] M5: FlightGear Release link (`.html`/`.js`/`.wasm`)

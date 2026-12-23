@@ -73,11 +73,27 @@ index e7db133..513fa37 100644
  /*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
  
   Module:       FGfdmSocket.cpp
+diff --git a/src/GUI/new_gui.cxx b/src/GUI/new_gui.cxx
+index fb71754..862a69b 100644
+--- a/src/GUI/new_gui.cxx
++++ b/src/GUI/new_gui.cxx
+@@ -308,8 +308,11 @@ void NewGUI::postinit()
+     }
+ }
+ 
++#include <simgear/nasal/cppbind/NasalObject.hxx>
++
+ void NewGUI::registerNasalBindings(FGNasalSys* nas)
+ {
++    nasal::Object::setupGhost();
+     nasal::Hash guiModule = nas->getGlobals().getOrCreateHash("gui");
+     nasal::Hash compatModule = guiModule.getOrCreateHash("xml");
+ 
 diff --git a/src/Main/CMakeLists.txt b/src/Main/CMakeLists.txt
-index 7ec3e66..fbe84fe 100644
+index 7ec3e66..97682a4 100644
 --- a/src/Main/CMakeLists.txt
 +++ b/src/Main/CMakeLists.txt
-@@ -104,6 +104,26 @@ export_debug_symbols(fgfs)
+@@ -104,6 +104,27 @@ export_debug_symbols(fgfs)
  # Additional search paths for includes.
  setup_fgfs_includes(fgfs)
  
@@ -98,6 +114,7 @@ index 7ec3e66..fbe84fe 100644
 +    "${CMAKE_INSTALL_PREFIX}/lib/libfreetype.a"
 +    "${CMAKE_INSTALL_PREFIX}/lib/libz.a"
 +  )
++  target_link_options(fgfs PRIVATE "-sFETCH=1")
 +endif()
 +
 +

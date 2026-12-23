@@ -1,3 +1,20 @@
+diff --git a/src/osg/ClipPlane.cpp b/src/osg/ClipPlane.cpp
+index 3a3fd85..ae4b924 100644
+--- a/src/osg/ClipPlane.cpp
++++ b/src/osg/ClipPlane.cpp
+@@ -45,6 +45,12 @@ void ClipPlane::apply(State&) const
+ {
+ #if defined(OSG_GL_FIXED_FUNCTION_AVAILABLE) && !defined(OSG_GLES1_AVAILABLE)
+     glClipPlane((GLenum)(GL_CLIP_PLANE0+_clipPlaneNum),_clipPlane.ptr());
++#elif defined(__EMSCRIPTEN__)
++    static bool s_clipPlaneWarned = false;
++    if (!s_clipPlaneWarned) {
++        s_clipPlaneWarned = true;
++        OSG_INFO<<"ClipPlane::apply(State&) - fixed-function clip planes not supported on WebGL2/GLES3."<<std::endl;
++    }
+ #else
+     OSG_NOTICE<<"Warning: ClipPlane::apply(State&) - not supported."<<std::endl;
+ #endif
 diff --git a/src/osg/GLStaticLibrary.cpp b/src/osg/GLStaticLibrary.cpp
 index 1822360..7b7eb11 100644
 --- a/src/osg/GLStaticLibrary.cpp

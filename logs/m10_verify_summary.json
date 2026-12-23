@@ -3,9 +3,9 @@
   "gl_stats": {
     "compileShader": 6,
     "linkProgram": 3,
-    "drawArrays": 1284,
-    "drawElements": 215,
-    "uniformMatrix4fv": 1499,
+    "drawArrays": 1596,
+    "drawElements": 236,
+    "uniformMatrix4fv": 1832,
     "shaderErrors": [],
     "programErrors": [],
     "glErrors": 0
@@ -23,8 +23,8 @@
     },
     {
       "frames": 1,
-      "last_ms": 24.78,
-      "avg_ms": 24.78,
+      "last_ms": 24.32,
+      "avg_ms": 24.32,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -32,9 +32,9 @@
       "fov": 60
     },
     {
-      "frames": 5,
-      "last_ms": 174.69,
-      "avg_ms": 52.47,
+      "frames": 6,
+      "last_ms": 56.67,
+      "avg_ms": 52.44,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -42,9 +42,9 @@
       "fov": 60
     },
     {
-      "frames": 15,
-      "last_ms": 52.02,
-      "avg_ms": 52.36,
+      "frames": 14,
+      "last_ms": 51.57,
+      "avg_ms": 52.53,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -52,9 +52,9 @@
       "fov": 60
     },
     {
-      "frames": 23,
-      "last_ms": 51.9,
-      "avg_ms": 52.21,
+      "frames": 24,
+      "last_ms": 51.69,
+      "avg_ms": 52.27,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -62,9 +62,9 @@
       "fov": 60
     },
     {
-      "frames": 31,
-      "last_ms": 53.86,
-      "avg_ms": 52.23,
+      "frames": 32,
+      "last_ms": 51.92,
+      "avg_ms": 52.24,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -72,9 +72,9 @@
       "fov": 60
     },
     {
-      "frames": 41,
-      "last_ms": 51.76,
-      "avg_ms": 52.15,
+      "frames": 42,
+      "last_ms": 51.58,
+      "avg_ms": 52.11,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -82,19 +82,19 @@
       "fov": 60
     },
     {
-      "frames": 49,
-      "last_ms": 52.08,
-      "avg_ms": 52.1,
-      "scenery_loaded": 0,
-      "sim_time": 0,
-      "heading_offset": 0,
-      "pitch_offset": 0,
-      "fov": 60
-    },
-    {
-      "frames": 58,
-      "last_ms": 51.81,
+      "frames": 51,
+      "last_ms": 51.96,
       "avg_ms": 52.07,
+      "scenery_loaded": 0,
+      "sim_time": 0,
+      "heading_offset": 0,
+      "pitch_offset": 0,
+      "fov": 60
+    },
+    {
+      "frames": 60,
+      "last_ms": 51.78,
+      "avg_ms": 52.03,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -103,7 +103,7 @@
     },
     {
       "frames": 67,
-      "last_ms": 51.89,
+      "last_ms": 53.82,
       "avg_ms": 52.07,
       "scenery_loaded": 0,
       "sim_time": 0,
@@ -112,9 +112,9 @@
       "fov": 60
     },
     {
-      "frames": 77,
-      "last_ms": 52.01,
-      "avg_ms": 52.05,
+      "frames": 76,
+      "last_ms": 51.88,
+      "avg_ms": 52.06,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -122,9 +122,9 @@
       "fov": 60
     },
     {
-      "frames": 85,
-      "last_ms": 52.28,
-      "avg_ms": 52.05,
+      "frames": 86,
+      "last_ms": 52.01,
+      "avg_ms": 52.04,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -133,8 +133,8 @@
     },
     {
       "frames": 95,
-      "last_ms": 51.84,
-      "avg_ms": 52.07,
+      "last_ms": 51.67,
+      "avg_ms": 52.04,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -142,9 +142,9 @@
       "fov": 60
     },
     {
-      "frames": 105,
-      "last_ms": 171.41,
-      "avg_ms": 52.43,
+      "frames": 104,
+      "last_ms": 72.48,
+      "avg_ms": 51.26,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -152,9 +152,9 @@
       "fov": 60
     },
     {
-      "frames": 123,
-      "last_ms": 1.75,
-      "avg_ms": 45.15,
+      "frames": 124,
+      "last_ms": 3.45,
+      "avg_ms": 44.78,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -163,8 +163,8 @@
     },
     {
       "frames": 149,
-      "last_ms": 2.48,
-      "avg_ms": 38.43,
+      "last_ms": 2.27,
+      "avg_ms": 38.47,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -172,9 +172,9 @@
       "fov": 60
     },
     {
-      "frames": 163,
-      "last_ms": 1.82,
-      "avg_ms": 37.06,
+      "frames": 164,
+      "last_ms": 3.29,
+      "avg_ms": 36.81,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -182,9 +182,9 @@
       "fov": 60
     },
     {
-      "frames": 173,
-      "last_ms": 60.83,
-      "avg_ms": 37.27,
+      "frames": 171,
+      "last_ms": 39.44,
+      "avg_ms": 39.18,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -192,39 +192,49 @@
       "fov": 60
     },
     {
-      "frames": 182,
+      "frames": 175,
+      "last_ms": 56.6,
+      "avg_ms": 39.71,
+      "scenery_loaded": 0,
+      "sim_time": 0,
+      "heading_offset": 0,
+      "pitch_offset": 0,
+      "fov": 60
+    },
+    {
+      "frames": 181,
+      "last_ms": 56.63,
+      "avg_ms": 40.18,
+      "scenery_loaded": 0,
+      "sim_time": 0,
+      "heading_offset": 0,
+      "pitch_offset": 0,
+      "fov": 60
+    },
+    {
+      "frames": 191,
+      "last_ms": 52.52,
+      "avg_ms": 40.83,
+      "scenery_loaded": 0,
+      "sim_time": 0,
+      "heading_offset": 0,
+      "pitch_offset": 0,
+      "fov": 60
+    },
+    {
+      "frames": 200,
+      "last_ms": 52.48,
+      "avg_ms": 41.35,
+      "scenery_loaded": 0,
+      "sim_time": 0,
+      "heading_offset": 0,
+      "pitch_offset": 0,
+      "fov": 60
+    },
+    {
+      "frames": 208,
       "last_ms": 52.74,
-      "avg_ms": 38.12,
-      "scenery_loaded": 0,
-      "sim_time": 0,
-      "heading_offset": 0,
-      "pitch_offset": 0,
-      "fov": 60
-    },
-    {
-      "frames": 190,
-      "last_ms": 52.9,
-      "avg_ms": 38.73,
-      "scenery_loaded": 0,
-      "sim_time": 0,
-      "heading_offset": 0,
-      "pitch_offset": 0,
-      "fov": 60
-    },
-    {
-      "frames": 198,
-      "last_ms": 52.27,
-      "avg_ms": 39.29,
-      "scenery_loaded": 0,
-      "sim_time": 0,
-      "heading_offset": 0,
-      "pitch_offset": 0,
-      "fov": 60
-    },
-    {
-      "frames": 207,
-      "last_ms": 52.67,
-      "avg_ms": 39.88,
+      "avg_ms": 41.8,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -233,8 +243,8 @@
     },
     {
       "frames": 217,
-      "last_ms": 52.47,
-      "avg_ms": 40.47,
+      "last_ms": 52.4,
+      "avg_ms": 42.25,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -242,9 +252,9 @@
       "fov": 60
     },
     {
-      "frames": 225,
-      "last_ms": 52.46,
-      "avg_ms": 40.9,
+      "frames": 226,
+      "last_ms": 52.44,
+      "avg_ms": 42.65,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -253,8 +263,8 @@
     },
     {
       "frames": 234,
-      "last_ms": 52.1,
-      "avg_ms": 41.34,
+      "last_ms": 52.64,
+      "avg_ms": 42.99,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -262,9 +272,9 @@
       "fov": 60
     },
     {
-      "frames": 243,
-      "last_ms": 54.79,
-      "avg_ms": 41.78,
+      "frames": 244,
+      "last_ms": 52.48,
+      "avg_ms": 43.42,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -272,9 +282,9 @@
       "fov": 60
     },
     {
-      "frames": 251,
-      "last_ms": 52.76,
-      "avg_ms": 42.13,
+      "frames": 253,
+      "last_ms": 52.62,
+      "avg_ms": 43.75,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -282,9 +292,9 @@
       "fov": 60
     },
     {
-      "frames": 260,
-      "last_ms": 52.46,
-      "avg_ms": 42.5,
+      "frames": 262,
+      "last_ms": 52.31,
+      "avg_ms": 44.05,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -292,9 +302,9 @@
       "fov": 60
     },
     {
-      "frames": 269,
-      "last_ms": 54.34,
-      "avg_ms": 42.84,
+      "frames": 270,
+      "last_ms": 52.36,
+      "avg_ms": 44.3,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -303,8 +313,8 @@
     },
     {
       "frames": 278,
-      "last_ms": 52.61,
-      "avg_ms": 43.16,
+      "last_ms": 56.16,
+      "avg_ms": 44.55,
       "scenery_loaded": 0,
       "sim_time": 0,
       "heading_offset": 0,
@@ -312,91 +322,91 @@
       "fov": 60
     },
     {
-      "frames": 287,
-      "last_ms": 6.72,
-      "avg_ms": 42.34,
+      "frames": 288,
+      "last_ms": 9.95,
+      "avg_ms": 43.58,
       "scenery_loaded": 1,
-      "sim_time": 0.408,
+      "sim_time": 0.458,
       "heading_offset": 0,
       "pitch_offset": 0,
       "fov": 60
     },
     {
-      "frames": 300,
-      "last_ms": 5.76,
-      "avg_ms": 41.01,
+      "frames": 304,
+      "last_ms": 5.39,
+      "avg_ms": 41.68,
       "scenery_loaded": 1,
-      "sim_time": 0.933,
+      "sim_time": 1,
       "heading_offset": 0,
       "pitch_offset": 0,
       "fov": 60
     },
     {
-      "frames": 311,
-      "last_ms": 3.82,
-      "avg_ms": 39.72,
+      "frames": 317,
+      "last_ms": 5.72,
+      "avg_ms": 40.12,
       "scenery_loaded": 1,
-      "sim_time": 1.408,
+      "sim_time": 1.467,
       "heading_offset": 0,
       "pitch_offset": 0,
       "fov": 60
     },
     {
-      "frames": 323,
-      "last_ms": 7.06,
-      "avg_ms": 38.54,
+      "frames": 332,
+      "last_ms": 3.22,
+      "avg_ms": 38.44,
       "scenery_loaded": 1,
-      "sim_time": 1.925,
+      "sim_time": 1.958,
       "heading_offset": 0,
       "pitch_offset": 0,
       "fov": 60
     },
     {
-      "frames": 335,
-      "last_ms": 6.34,
-      "avg_ms": 37.54,
+      "frames": 346,
+      "last_ms": 3.52,
+      "avg_ms": 37.08,
       "scenery_loaded": 1,
-      "sim_time": 2.408,
+      "sim_time": 2.458,
       "heading_offset": 0,
       "pitch_offset": 0,
       "fov": 60
     },
     {
-      "frames": 348,
-      "last_ms": 6.24,
-      "avg_ms": 36.58,
+      "frames": 362,
+      "last_ms": 2.68,
+      "avg_ms": 35.59,
       "scenery_loaded": 1,
-      "sim_time": 2.925,
+      "sim_time": 2.975,
       "heading_offset": 65,
       "pitch_offset": 22,
       "fov": 52
     },
     {
-      "frames": 361,
-      "last_ms": 5.75,
-      "avg_ms": 35.58,
+      "frames": 377,
+      "last_ms": 3.71,
+      "avg_ms": 34.3,
       "scenery_loaded": 1,
-      "sim_time": 3.425,
+      "sim_time": 3.467,
       "heading_offset": 65,
       "pitch_offset": 22,
       "fov": 52
     },
     {
-      "frames": 374,
-      "last_ms": 6.37,
-      "avg_ms": 34.66,
+      "frames": 392,
+      "last_ms": 7.36,
+      "avg_ms": 33.12,
       "scenery_loaded": 1,
-      "sim_time": 3.925,
+      "sim_time": 3.958,
       "heading_offset": 65,
       "pitch_offset": 22,
       "fov": 52
     },
     {
-      "frames": 385,
-      "last_ms": 8.48,
-      "avg_ms": 34.12,
+      "frames": 406,
+      "last_ms": 3.25,
+      "avg_ms": 32.17,
       "scenery_loaded": 1,
-      "sim_time": 4.408,
+      "sim_time": 4.458,
       "heading_offset": 65,
       "pitch_offset": 22,
       "fov": 52
@@ -405,16 +415,16 @@
   "events": [
     {
       "type": "scenery-loaded",
-      "initFrame": 287
+      "initFrame": 288
     },
     {
       "type": "before-shot",
       "snapshot": {
-        "frames": 323,
-        "last_ms": 7.06,
-        "avg_ms": 38.54,
+        "frames": 332,
+        "last_ms": 3.22,
+        "avg_ms": 38.44,
         "scenery_loaded": 1,
-        "sim_time": 1.925,
+        "sim_time": 1.958,
         "heading_offset": 0,
         "pitch_offset": 0,
         "fov": 60
@@ -426,11 +436,11 @@
     {
       "type": "after-shot",
       "snapshot": {
-        "frames": 374,
-        "last_ms": 6.37,
-        "avg_ms": 34.66,
+        "frames": 392,
+        "last_ms": 7.36,
+        "avg_ms": 33.12,
         "scenery_loaded": 1,
-        "sim_time": 3.925,
+        "sim_time": 3.958,
         "heading_offset": 65,
         "pitch_offset": 22,
         "fov": 52
@@ -441,48 +451,48 @@
   "image_stats": {
     "before": {
       "pixels": 354270,
-      "unique_colors": 1490,
+      "unique_colors": 3880,
       "rgb_mean": [
-        82.42,
-        117.95,
-        163.72
+        92.1,
+        126.33,
+        169.51
       ],
       "rgb_std": [
-        48.4,
-        52.55,
-        58.16
+        56.36,
+        59.31,
+        62.4
       ],
       "rgb_var": [
-        2342.94,
-        2761.67,
-        3382.42
+        3176.43,
+        3517.38,
+        3893.57
       ],
       "is_solid": false
     },
     "after": {
       "pixels": 354270,
-      "unique_colors": 5086,
+      "unique_colors": 5276,
       "rgb_mean": [
-        131.77,
-        165.94,
-        211.47
+        124.84,
+        160.11,
+        207.8
       ],
       "rgb_std": [
-        50.08,
-        46.29,
-        39.2
+        47.73,
+        44.14,
+        37.87
       ],
       "rgb_var": [
-        2508.51,
-        2142.36,
-        1536.88
+        2278.15,
+        1948.13,
+        1434.37
       ],
       "is_solid": false
     }
   },
   "image_diff": {
-    "mean_abs_rgb_diff": 67.557,
-    "changed_pixels": 352328,
-    "changed_pixels_pct": 99.45
+    "mean_abs_rgb_diff": 71.081,
+    "changed_pixels": 352537,
+    "changed_pixels_pct": 99.51
   }
 }

@@ -219,6 +219,135 @@ index 6934083..5632249 100644
  // SPDX-License-Identifier: LGPL-2.1-or-later
  // SPDX-FileCopyrightText: 2020 James Turner
  
+diff --git a/simgear/io/HTTPClient.cxx b/simgear/io/HTTPClient.cxx
+index 6ba15dc..5f19139 100644
+--- a/simgear/io/HTTPClient.cxx
++++ b/simgear/io/HTTPClient.cxx
+@@ -46,6 +46,61 @@
+ #  endif
+ #endif
+ 
++#if defined(__EMSCRIPTEN__)
++#include <emscripten/fetch.h>
++namespace {
++struct EmFetchResult {
++    simgear::HTTP::Request_ptr req;
++    unsigned short status = 0;
++    std::string statusText;
++    std::string body;
++    bool ok = false;
++};
++struct EmFetchState {
++    std::mutex mtx;
++    std::vector<EmFetchResult> completed;
++};
++EmFetchState& emFetchState() {
++    static EmFetchState s;
++    return s;
++}
++struct EmFetchContext {
++    simgear::HTTP::Request_ptr req;
++};
++void emFetchOnSuccess(emscripten_fetch_t* fetch) {
++    auto* ctx = static_cast<EmFetchContext*>(fetch->userData);
++    EmFetchResult res;
++    res.req = ctx->req;
++    res.status = fetch->status;
++    res.statusText = fetch->statusText ? fetch->statusText : "OK";
++    if (fetch->data && fetch->numBytes > 0) {
++        res.body.assign(fetch->data, static_cast<size_t>(fetch->numBytes));
++    }
++    res.ok = (fetch->status >= 200 && fetch->status < 300);
++    {
++        std::lock_guard<std::mutex> lock(emFetchState().mtx);
++        emFetchState().completed.push_back(std::move(res));
++    }
++    delete ctx;
++    emscripten_fetch_close(fetch);
++}
++void emFetchOnError(emscripten_fetch_t* fetch) {
++    auto* ctx = static_cast<EmFetchContext*>(fetch->userData);
++    EmFetchResult res;
++    res.req = ctx->req;
++    res.status = fetch->status;
++    res.statusText = (fetch->statusText && fetch->statusText[0]) ? fetch->statusText : "browser fetch failed";
++    res.ok = false;
++    {
++        std::lock_guard<std::mutex> lock(emFetchState().mtx);
++        emFetchState().completed.push_back(std::move(res));
++    }
++    delete ctx;
++    emscripten_fetch_close(fetch);
++}
++} // namespace
++#endif
++
+ using namespace std::string_literals;
+ 
+ namespace simgear
+@@ -131,6 +186,35 @@ void Client::reset()
+ 
+ void Client::update(int waitTimeout)
+ {
++#if defined(__EMSCRIPTEN__)
++    {
++        std::vector<EmFetchResult> done;
++        {
++            std::lock_guard<std::mutex> lock(emFetchState().mtx);
++            done.swap(emFetchState().completed);
++        }
++        for (auto& res : done) {
++            if (!res.req) continue;
++            if (res.ok) {
++                std::ostringstream sl;
++                sl << "HTTP/1.1 " << res.status << " " << res.statusText;
++                res.req->responseStart(sl.str());
++                res.req->responseHeader("content-length", std::to_string(res.body.size()));
++                res.req->responseHeadersComplete();
++                if (!res.body.empty()) {
++                    res.req->processBodyBytes(res.body.data(), static_cast<int>(res.body.size()));
++                }
++                res.req->responseComplete();
++                res.req->finalResult(0, "");
++            } else {
++                const int code = res.status > 0 ? static_cast<int>(res.status) : 2;
++                SG_LOG(SG_IO, SG_INFO, "browser fetch failed for " << res.req->url() << " status=" << res.status << " (" << res.statusText << ")");
++                res.req->setFailure(code, res.statusText);
++                res.req->finalResult(code, res.statusText);
++            }
++        }
++    }
++#endif
+     if (d->requests.empty()) {
+         // curl_multi_wait returns immediately if there's no requests active,
+         // but that can cause high CPU usage for us.
+@@ -261,6 +345,26 @@ void Client::makeRequest(const Request_ptr& r)
+ 
+     r->_client = this;
+ 
++#if defined(__EMSCRIPTEN__)
++    {
++        const std::string& url = r->url();
++        if (url.rfind("https://", 0) == 0 || url.rfind("http://", 0) == 0) {
++            emscripten_fetch_attr_t attr;
++            emscripten_fetch_attr_init(&attr);
++            const std::string meth = strutils::uppercase(r->method());
++            strncpy(attr.requestMethod, meth.empty() ? "GET" : meth.c_str(), sizeof(attr.requestMethod) - 1);
++            attr.attributes = EMSCRIPTEN_FETCH_LOAD_TO_MEMORY;
++            attr.onsuccess = emFetchOnSuccess;
++            attr.onerror = emFetchOnError;
++            attr.timeoutMSecs = 4000;
++            attr.userData = new EmFetchContext{r};
++            SG_LOG(SG_IO, SG_INFO, "browser fetch start: " << url);
++            emscripten_fetch(&attr, url.c_str());
++            return;
++        }
++    }
++#endif
++
+     assert(d->requests.find(r) == d->requests.end());
+ 
+     CURL* curlRequest = curl_easy_init();
 diff --git a/simgear/misc/strutils.cxx b/simgear/misc/strutils.cxx
 index 5ec4911..2d631c0 100644
 --- a/simgear/misc/strutils.cxx

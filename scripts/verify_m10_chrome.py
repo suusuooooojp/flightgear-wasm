@@ -119,7 +119,7 @@ VERIFIER_JS = r"""
   let initFrame = 0;
   let phase = 'waiting-init';
 
-  window.addEventListener('error', (e) => post('/__error', 'window.error: ' + e.message));
+  window.addEventListener('error', (e) => post('/__error', 'window.error: ' + e.message + (e.error && e.error.stack ? '\n' + e.error.stack : '')));
   window.addEventListener('unhandledrejection', (e) => post('/__error', 'unhandledrejection: ' + e.reason));
 
   const _origLog = console.log;

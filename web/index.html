@@ -114,7 +114,7 @@
     const params = new URLSearchParams(location.search);
     const fgArgs = params.get('args')
       ? params.get('args').split(' ').filter(Boolean)
-      : ['--fg-root=/fgdata', '--fg-aircraft=/fgdata/Aircraft', '--aircraft=ufo', '--version'];
+      : ['--fg-root=/fgdata', '--fg-scenery=/fgdata/Scenery', '--fg-aircraft=/fgdata/Aircraft', '--aircraft=ufo', '--airport=KSFO', '--disable-splash-screen'];
 
     const FGDATA_FILES = [
       'AI/Aircraft/performancedb.xml',
@@ -198,6 +198,20 @@
       'Navaids/carrier_nav.dat.gz',
       'Navaids/fix.dat.gz',
       'Navaids/nav.dat.gz',
+      'Scenery/Terrain/w130n30/w123n37/942042.btg.gz',
+      'Scenery/Terrain/w130n30/w123n37/942042.stg',
+      'Scenery/Terrain/w130n30/w123n37/942043.btg.gz',
+      'Scenery/Terrain/w130n30/w123n37/942043.stg',
+      'Scenery/Terrain/w130n30/w123n37/942050.btg.gz',
+      'Scenery/Terrain/w130n30/w123n37/942050.stg',
+      'Scenery/Terrain/w130n30/w123n37/942051.btg.gz',
+      'Scenery/Terrain/w130n30/w123n37/942051.stg',
+      'Scenery/Terrain/w130n30/w123n37/942058.btg.gz',
+      'Scenery/Terrain/w130n30/w123n37/942058.stg',
+      'Scenery/Terrain/w130n30/w123n37/942059.btg.gz',
+      'Scenery/Terrain/w130n30/w123n37/942059.stg',
+      'Scenery/Terrain/w130n30/w123n37/KHAF.btg.gz',
+      'Scenery/Terrain/w130n30/w123n37/KSFO.btg.gz',
       'Shaders/Canvas/image.frag',
       'Shaders/Canvas/image.vert',
       'Shaders/ShaderVG/pipeline.frag',
@@ -289,6 +303,19 @@
       ]
     };
   </script>
-  <script async src="/fgfs.js"></script>
+  <script>
+    (() => {
+      const p = new URLSearchParams(window.location.search);
+      const canOffscreen = (typeof OffscreenCanvas !== 'undefined') &&
+        document.getElementById('canvas') &&
+        typeof document.getElementById('canvas').transferControlToOffscreen === 'function';
+      const useOffscreen = (p.get('mode') === 'offscreen') && canOffscreen;
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = useOffscreen ? '/fgfs-offscreen.js' : '/fgfs.js';
+      console.log('[fg-loader] mode=' + (useOffscreen ? 'offscreen-worker' : 'main-thread') + ' src=' + script.src);
+      document.body.appendChild(script);
+    })();
+  </script>
 </body>
 </html>

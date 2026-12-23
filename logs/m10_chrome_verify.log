@@ -1,108 +1,123 @@
 [env] crossOriginIsolated=true SharedArrayBuffer=function
 [webgl2] renderer=WebKit WebGL version=WebGL 2.0 (OpenGL ES 3.0 Chromium)
+[fg-loader] mode=main-thread src=http://127.0.0.1:8794/fgfs.js
 [vfs] mounted /fgdata/AI/Aircraft/performancedb.xml (41444 bytes)
 [vfs] mounted /fgdata/Aircraft/ufo/Instruments/ehsi.xml (4930 bytes)
-[vfs] mounted /fgdata/Aircraft/ufo/Instruments/empty.rgb (640 bytes)
 [vfs] mounted /fgdata/Aircraft/ufo/Instruments/instrumentation.xml (2528 bytes)
+[vfs] mounted /fgdata/Aircraft/ufo/Instruments/empty.rgb (640 bytes)
 [vfs] mounted /fgdata/Aircraft/ufo/Instruments/panel.xml (429 bytes)
 [vfs] mounted /fgdata/Aircraft/ufo/Models/cursor.ac (31620 bytes)
 [vfs] mounted /fgdata/Aircraft/ufo/Models/cursor.rgb (2117 bytes)
 [vfs] mounted /fgdata/Aircraft/ufo/Models/grid.png (127 bytes)
 [vfs] mounted /fgdata/Aircraft/ufo/Models/marker.ac (411 bytes)
 [vfs] mounted /fgdata/Aircraft/ufo/Models/ufo-pointlight.xml (1226 bytes)
-[vfs] mounted /fgdata/Aircraft/ufo/Models/ufo-spotlight.xml (1444 bytes)
 [vfs] mounted /fgdata/Aircraft/ufo/Models/ufo.xml (3792 bytes)
+[vfs] mounted /fgdata/Aircraft/ufo/Models/ufo-spotlight.xml (1444 bytes)
 [vfs] mounted /fgdata/Aircraft/ufo/Nasal/cam.nas (9396 bytes)
 [vfs] mounted /fgdata/Aircraft/ufo/Nasal/canvas_test_pattern.nas (5343 bytes)
+[vfs] mounted /fgdata/Aircraft/ufo/ufo-sound.xml (1527 bytes)
 [vfs] mounted /fgdata/Aircraft/ufo/Nasal/ufo.nas (26264 bytes)
 [vfs] mounted /fgdata/Aircraft/ufo/ufo-autopilot.xml (11466 bytes)
-[vfs] mounted /fgdata/Aircraft/ufo/ufo-sound.xml (1527 bytes)
-[vfs] mounted /fgdata/Airports/apt.dat.gz (208 bytes)
 [vfs] mounted /fgdata/Aircraft/ufo/ufo-set.xml (22394 bytes)
+[vfs] mounted /fgdata/Airports/apt.dat.gz (208 bytes)
 [vfs] mounted /fgdata/Astro/planets (1507 bytes)
 [vfs] mounted /fgdata/Astro/planets.gz (766 bytes)
-[vfs] mounted /fgdata/Astro/stars.gz (119124 bytes)
 [vfs] mounted /fgdata/Compositor/default.xml (666 bytes)
+[vfs] mounted /fgdata/Astro/stars.gz (119124 bytes)
 [vfs] mounted /fgdata/Compositor/gui.xml (294 bytes)
 [vfs] mounted /fgdata/Effects/galaxy.eff (423 bytes)
+[vfs] mounted /fgdata/Astro/stars (276931 bytes)
+[vfs] mounted /fgdata/Effects/oursun.eff (424 bytes)
 [vfs] mounted /fgdata/Effects/model-default.eff (493 bytes)
 [vfs] mounted /fgdata/Effects/moon.eff (421 bytes)
-[vfs] mounted /fgdata/Effects/oursun.eff (424 bytes)
-[vfs] mounted /fgdata/Astro/stars (276931 bytes)
 [vfs] mounted /fgdata/Effects/schemes.xml (301 bytes)
 [vfs] mounted /fgdata/Effects/skydome.eff (461 bytes)
-[vfs] mounted /fgdata/Aircraft/ufo/Models/ufo.ac (861109 bytes)
 [vfs] mounted /fgdata/Effects/stars.eff (422 bytes)
+[vfs] mounted /fgdata/Environment/volcanoes.xml (1202 bytes)
+[vfs] mounted /fgdata/Aircraft/ufo/Models/ufo.ac (861109 bytes)
 [vfs] mounted /fgdata/Environment/cloudlayers.xml (10530 bytes)
 [vfs] mounted /fgdata/Environment/environment.xml (25177 bytes)
 [vfs] mounted /fgdata/Materials/default/materials.xml (434 bytes)
-[vfs] mounted /fgdata/Environment/volcanoes.xml (1202 bytes)
+[vfs] mounted /fgdata/Models/Geometry/glider.ac (6530 bytes)
+[vfs] mounted /fgdata/Nasal/addons.nas (3220 bytes)
 [vfs] mounted /fgdata/Fonts/LiberationFonts/LiberationMono-Regular.ttf (110204 bytes)
 [vfs] mounted /fgdata/Fonts/LiberationFonts/LiberationSans-Regular.ttf (140600 bytes)
-[vfs] mounted /fgdata/Models/Geometry/glider.ac (6530 bytes)
-[vfs] mounted /fgdata/Nasal/aircraft.nas (40484 bytes)
-[vfs] mounted /fgdata/Nasal/addons.nas (3220 bytes)
 [vfs] mounted /fgdata/Nasal/bits.nas (1419 bytes)
+[vfs] mounted /fgdata/Nasal/aircraft.nas (40484 bytes)
 [vfs] mounted /fgdata/Nasal/controls.nas (30822 bytes)
-[vfs] mounted /fgdata/Nasal/environment.nas (1875 bytes)
 [vfs] mounted /fgdata/Nasal/debug.nas (36436 bytes)
 [vfs] mounted /fgdata/Nasal/emesary.nas (26926 bytes)
+[vfs] mounted /fgdata/Nasal/environment.nas (1875 bytes)
 [vfs] mounted /fgdata/Nasal/emexec.nas (14961 bytes)
 [vfs] mounted /fgdata/Nasal/events.nas (2881 bytes)
-[vfs] mounted /fgdata/Nasal/globals.nas (8797 bytes)
 [vfs] mounted /fgdata/Nasal/frame_utils.nas (6017 bytes)
 [vfs] mounted /fgdata/Nasal/geo.nas (19023 bytes)
+[vfs] mounted /fgdata/Nasal/globals.nas (8797 bytes)
 [vfs] mounted /fgdata/Nasal/gui/MenuBar.nas (1410 bytes)
 [vfs] mounted /fgdata/Nasal/gui/Validators.nas (1752 bytes)
 [vfs] mounted /fgdata/Nasal/gui/WidgetTestApi.nas (2717 bytes)
-[vfs] mounted /fgdata/Nasal/gui/WaypointDelegate.nas (8070 bytes)
 [vfs] mounted /fgdata/Nasal/gui/WindowManager.nas (1223 bytes)
+[vfs] mounted /fgdata/Nasal/gui/WaypointDelegate.nas (8070 bytes)
 [vfs] mounted /fgdata/Nasal/gui/XMLComboBox.nas (10184 bytes)
 [vfs] mounted /fgdata/Nasal/gui/XMLDialog.nas (5972 bytes)
 [vfs] mounted /fgdata/Nasal/gui/XMLWidgetBase.nas (11507 bytes)
 [vfs] mounted /fgdata/Nasal/gui/XMLWidgets.nas (35192 bytes)
-[vfs] mounted /fgdata/Nasal/io.nas (10870 bytes)
 [vfs] mounted /fgdata/Nasal/gui/gui.nas (52055 bytes)
+[vfs] mounted /fgdata/Nasal/io.nas (10870 bytes)
 [vfs] mounted /fgdata/Nasal/modules/modules.nas (13296 bytes)
 [vfs] mounted /fgdata/Nasal/notifications.nas (20746 bytes)
-[vfs] mounted /fgdata/Nasal/props.nas (29727 bytes)
-[vfs] mounted /fgdata/Nasal/std/Vector.nas (4622 bytes)
 [vfs] mounted /fgdata/Nasal/scenery.nas (3293 bytes)
+[vfs] mounted /fgdata/Nasal/props.nas (29727 bytes)
 [vfs] mounted /fgdata/Nasal/screen.nas (18266 bytes)
 [vfs] mounted /fgdata/Nasal/std/algorithm.nas (1343 bytes)
-[vfs] mounted /fgdata/Nasal/std/minmax.nas (345 bytes)
 [vfs] mounted /fgdata/Nasal/std/hash.nas (2649 bytes)
+[vfs] mounted /fgdata/Nasal/std/Vector.nas (4622 bytes)
+[vfs] mounted /fgdata/Nasal/std/minmax.nas (345 bytes)
 [vfs] mounted /fgdata/Nasal/std/string.nas (3078 bytes)
+[vfs] mounted /fgdata/Navaids/TACAN_freq.dat.gz (63 bytes)
 [vfs] mounted /fgdata/Nasal/string.nas (13495 bytes)
 [vfs] mounted /fgdata/Nasal/view.nas (33101 bytes)
 [vfs] mounted /fgdata/Navaids/awy.dat.gz (82 bytes)
-[vfs] mounted /fgdata/Navaids/TACAN_freq.dat.gz (63 bytes)
 [vfs] mounted /fgdata/Navaids/carrier_nav.dat.gz (45 bytes)
 [vfs] mounted /fgdata/Navaids/fix.dat.gz (82 bytes)
 [vfs] mounted /fgdata/Navaids/nav.dat.gz (82 bytes)
-[vfs] mounted /fgdata/Shaders/Canvas/image.frag (185 bytes)
-[vfs] mounted /fgdata/Shaders/Canvas/image.vert (305 bytes)
-[vfs] mounted /fgdata/Shaders/ShaderVG/pipeline.frag (621 bytes)
+[vfs] mounted /fgdata/Scenery/Terrain/w130n30/w123n37/942042.btg.gz (59780 bytes)
+[vfs] mounted /fgdata/Scenery/Terrain/w130n30/w123n37/942042.stg (23 bytes)
+[vfs] mounted /fgdata/Scenery/Terrain/w130n30/w123n37/942043.stg (585 bytes)
+[vfs] mounted /fgdata/Scenery/Terrain/w130n30/w123n37/942043.btg.gz (69518 bytes)
+[vfs] mounted /fgdata/Scenery/Terrain/w130n30/w123n37/942050.btg.gz (90117 bytes)
+[vfs] mounted /fgdata/Scenery/Terrain/w130n30/w123n37/942050.stg (1040 bytes)
+[vfs] mounted /fgdata/Scenery/Terrain/w130n30/w123n37/942051.btg.gz (36270 bytes)
+[vfs] mounted /fgdata/Scenery/Terrain/w130n30/w123n37/942051.stg (267 bytes)
+[vfs] mounted /fgdata/Scenery/Terrain/w130n30/w123n37/942058.btg.gz (54250 bytes)
+[vfs] mounted /fgdata/Scenery/Terrain/w130n30/w123n37/942058.stg (23 bytes)
+[vfs] mounted /fgdata/Scenery/Terrain/w130n30/w123n37/KHAF.btg.gz (33153 bytes)
+[vfs] mounted /fgdata/Scenery/Terrain/w130n30/w123n37/942059.stg (820 bytes)
+[vfs] mounted /fgdata/Scenery/Terrain/w130n30/w123n37/942059.btg.gz (80028 bytes)
 [vfs] mounted /fgdata/Geodata/koppen-geiger.png (2302120 bytes)
+[vfs] mounted /fgdata/Scenery/Terrain/w130n30/w123n37/KSFO.btg.gz (230774 bytes)
+[vfs] mounted /fgdata/Shaders/Canvas/image.vert (305 bytes)
+[vfs] mounted /fgdata/Shaders/Canvas/image.frag (185 bytes)
+[vfs] mounted /fgdata/Shaders/ShaderVG/pipeline.frag (621 bytes)
 [vfs] mounted /fgdata/Shaders/ShaderVG/pipeline.vert (205 bytes)
 [vfs] mounted /fgdata/Shaders/WebGL2/basic.frag (316 bytes)
 [vfs] mounted /fgdata/Shaders/WebGL2/basic.vert (242 bytes)
-[vfs] mounted /fgdata/Shaders/WebGL2/oursun.frag (137 bytes)
 [vfs] mounted /fgdata/Shaders/WebGL2/skydome.frag (1318 bytes)
+[vfs] mounted /fgdata/Shaders/WebGL2/oursun.frag (137 bytes)
 [vfs] mounted /fgdata/Shaders/WebGL2/skydome.vert (294 bytes)
+[vfs] mounted /fgdata/Sounds/exhaust_loop.wav (144168 bytes)
 [vfs] mounted /fgdata/Textures/Terrain/water.png (8439 bytes)
 [vfs] mounted /fgdata/Timezone/America/Los_Angeles (2852 bytes)
 [vfs] mounted /fgdata/Translations/default/core.xml (235 bytes)
-[vfs] mounted /fgdata/Sounds/exhaust_loop.wav (144168 bytes)
 [vfs] mounted /fgdata/Translations/default/menu.xml (235 bytes)
 [vfs] mounted /fgdata/Translations/default/sys.xml (235 bytes)
+[vfs] mounted /fgdata/keyboard.xml (38623 bytes)
 [vfs] mounted /fgdata/Translations/locale.xml (180 bytes)
 [vfs] mounted /fgdata/defaults.xml (10376 bytes)
 [vfs] mounted /fgdata/gui/menubar.xml (21605 bytes)
-[vfs] mounted /fgdata/keyboard.xml (38623 bytes)
 [vfs] mounted /fgdata/mice.xml (14834 bytes)
-[vfs] mounted /fgdata/options.xml (71 bytes)
 [vfs] mounted /fgdata/version (9 bytes)
+[vfs] mounted /fgdata/options.xml (71 bytes)
 [vfs] mounted /fgdata/Timezone/timezone16.bin (3288600 bytes)
 [vfs] minimal FGData subset ready
 [status] Running...
@@ -112,463 +127,460 @@
 [runtime] postRun reached
 [stderr]     0.08 [INFO]:input      aircraft = ufo
 [stderr]     0.24 [INFO]:general    Loading aircraft -set file from:Path "/fgdata/Aircraft/ufo/ufo-set.xml"
-[stderr]     0.25 [ALRT]:aircraft   Aircraft does not specify a minimum FG version: please add one at /sim/minimum-fg-version
+[stderr]     0.26 [ALRT]:aircraft   Aircraft does not specify a minimum FG version: please add one at /sim/minimum-fg-version
 [stderr]     0.26 [INFO]:general    Found language resource for: en_US
 [stderr]     0.26 [INFO]:general    	option:fg-root = /fgdata
 [stderr]     0.26 [INFO]:general    	option:fg-aircraft = /fgdata/Aircraft
-[stderr]     0.26 [INFO]:general    	option:aircraft = ufo
-[stderr]     0.26 [INFO]:general    	option:airport = KSFO
-[stderr]     0.26 [INFO]:general    	option:log-level = info
+[stderr]     0.27 [INFO]:general    	option:aircraft = ufo
+[stderr]     0.27 [INFO]:general    	option:airport = KSFO
+[stderr]     0.27 [INFO]:general    	option:log-level = info
 [stderr]     0.27 [INFO]:general    	option:disable-terrasync =
 [stderr]     0.27 [INFO]:general    	option:disable-real-weather-fetch =
 [stderr]     0.27 [INFO]:general    Using default download dir: Path "/home/web_user/.fgfs"
-[stderr]     0.27 [INFO]:general    Using default texture cache directory: Path "/home/web_user/.fgfs/TextureCache"
-[stderr]     0.27 [INFO]:general    Creating texture cache directory: Path "/home/web_user/.fgfs/TextureCache"
-[stderr]     0.27 [INFO]:general    Using TerraSync dir: Path "/home/web_user/.fgfs/TerraSync_WS3"
-[stderr]     0.27 [INFO]:general    Creating TerraSync dir: Path "/home/web_user/.fgfs/TerraSync_WS3"
+[stderr]     0.28 [INFO]:general    Using default texture cache directory: Path "/home/web_user/.fgfs/TextureCache"
+[stderr]     0.28 [INFO]:general    Creating texture cache directory: Path "/home/web_user/.fgfs/TextureCache"
+[stderr]     0.28 [INFO]:general    Using TerraSync dir: Path "/home/web_user/.fgfs/TerraSync_WS3"
+[stderr]     0.28 [INFO]:general    Creating TerraSync dir: Path "/home/web_user/.fgfs/TerraSync_WS3"
 [stderr]     0.28 [INFO]:general    EmbeddedResourceManager: selected locale 'en_US'
 [stderr]     0.28 [INFO]:view       GraphicsWindowEmscripten: registered WebGL2 WSI
 [stderr]     0.28 [INFO]:view       mode=SingleThreaded
-[stderr]     0.28 [INFO]:view       Emscripten: forcing OSG SingleThreaded mode for WebGL2 safety
-[stderr]     0.28 [INFO]:view       GraphicsWindowEmscripten: created WebGL2 context handle=24122128 size=735x482 dpr=1
-[stderr]     0.28 [INFO]:general    Configuration State
-[stderr]     0.28 [INFO]:general    ============= =====
+[stderr]     0.29 [INFO]:view       Emscripten: forcing OSG SingleThreaded mode for WebGL2 safety
+[stderr]     0.29 [INFO]:view       GraphicsWindowEmscripten: created WebGL2 context handle=24271848 mode=main-thread size=735x482 dpr=1
+[stderr]     0.29 [INFO]:general    Configuration State
+[stderr]     0.29 [INFO]:general    ============= =====
 [stderr]     0.29 [INFO]:general    aircraft-dir = "/fgdata/Aircraft/ufo"
 [stderr]     0.29 [INFO]:general    fghome-dir = "Path "/home/web_user/.fgfs""
-[stderr]     0.29 [INFO]:general    download-dir = "/home/web_user/.fgfs"
-[stderr]     0.29 [INFO]:general    terrasync-dir = "/home/web_user/.fgfs/TerraSync_WS3"
-[stderr]     0.29 [INFO]:general    aircraft-search-paths =
+[stderr]     0.30 [INFO]:general    download-dir = "/home/web_user/.fgfs"
+[stderr]     0.30 [INFO]:general    terrasync-dir = "/home/web_user/.fgfs/TerraSync_WS3"
+[stderr]     0.30 [INFO]:general    aircraft-search-paths =
 [stderr] 	/fgdata/Aircraft
 [stderr]     0.30 [INFO]:general    scenery-search-paths =
 [stderr] 	/home/web_user/.fgfs/TerraSync_WS3
 [stderr] 	/fgdata/Scenery
-[stderr]     0.30 [INFO]:view       fgOSMainLoop: starting non-blocking emscripten_set_main_loop
-[stderr]     0.30 [INFO]:gl         OpenGL context info:
-[stderr]     0.30 [INFO]:gl           gl-vendor: WebKit
-[stderr]     0.30 [INFO]:gl           gl-renderer: WebKit WebGL
+[stderr]     0.31 [INFO]:view       fgOSMainLoop: starting non-blocking emscripten_set_main_loop
+[stderr]     0.31 [INFO]:gl         OpenGL context info:
+[stderr]     0.31 [INFO]:gl           gl-vendor: WebKit
+[stderr]     0.31 [INFO]:gl           gl-renderer: WebKit WebGL
 [stderr]     0.31 [INFO]:gl           gl-version: OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
-[stderr]     0.31 [INFO]:gl           gl-shading-language-version: OpenGL ES GLSL ES 3.00 (WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium))
-[stderr]     0.31 [INFO]:gl           gl-max-texture-size: 8192
-[stderr]     0.31 [INFO]:gl           gl-max-texture-units: 0
-[stderr]     0.31 [INFO]:view       [wasm-frame] frame=1 dt_ms=24.3201 avg_ms=24.3201 sim_time=0
+[stderr]     0.32 [INFO]:gl           gl-shading-language-version: OpenGL ES GLSL ES 3.00 (WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium))
+[stderr]     0.32 [INFO]:gl           gl-max-texture-size: 8192
+[stderr]     0.32 [INFO]:gl           gl-max-texture-units: 0
+[stderr]     0.32 [INFO]:view       [wasm-frame] frame=1 dt_ms=24.78 avg_ms=24.78 sim_time=0
 [stderr]     0.32 [INFO]:view       Splash screen progress loading-aircraft-list
 [stderr]     0.32 [INFO]:osg        Warning: detected OpenGL error 'invalid enumerant' at after RenderBin::draw(..)
-[stderr]     0.32 [INFO]:view       Splash screen progress loading-nav-dat
-[stderr]     0.44 [INFO]:navaid     NavCache at:Path "/home/web_user/.fgfs/navdata_2024_2.cache"
-[stderr]     0.44 [INFO]:navaid     NavCache read-only flags is:0
+[stderr]     0.33 [INFO]:view       Splash screen progress loading-nav-dat
+[stderr]     0.45 [INFO]:navaid     NavCache at:Path "/home/web_user/.fgfs/navdata_2024_2.cache"
+[stderr]     0.45 [INFO]:navaid     NavCache read-only flags is:0
 [stderr]     0.45 [INFO]:navaid     will create tables
-[stderr]     0.45 [WARN]:navaid     readStringProperty: unknown:apt.dat files
-[stderr]     0.45 [WARN]:navaid     NavCache: rebuild required for apt.dat files (no file in cache, but 1 such file found in scenery paths)
-[stderr]     0.46 [INFO]:navaid     NavCache: main cache rebuild required
-[stderr]     0.46 [INFO]:navaid     NavCache at:Path "/home/web_user/.fgfs/navdata_2024_2.cache"
-[stderr]     0.46 [INFO]:navaid     NavCache read-only flags is:0
-[stderr]     0.47 [INFO]:navaid     will create tables
-[stderr]     0.80 [INFO]:view       [wasm-frame] frame=10 dt_ms=51.7249 avg_ms=52.6555 sim_time=0
-[stderr]     1.91 [INFO]:view       [wasm-frame] frame=30 dt_ms=52.1199 avg_ms=52.1968 sim_time=0
-[stderr]     3.58 [INFO]:view       [wasm-frame] frame=60 dt_ms=51.7798 avg_ms=52.0288 sim_time=0
-[stderr]     5.16 [INFO]:general    Loading apt.dat file: '/fgdata/Airports/apt.dat.gz'
-[stderr]     5.16 [INFO]:general    apt.dat format version (/fgdata/Airports/apt.dat.gz): 1100
-[stderr]     5.16 [INFO]:navaid     apt.dat files load took: 8
-[stderr]     5.18 [INFO]:general    Loaded data for 1 airports
-[stderr]     5.19 [INFO]:navaid     processing airports took:21
-[stderr]     5.19 [ALRT]:general    Cannot open file: Path ""
-[stderr]     5.19 [INFO]:general    Loading fix.dat file: '/fgdata/Navaids/fix.dat.gz'
-[stderr]     5.19 [INFO]:navaid     fix.dat files load took: 4
-[stderr]     5.20 [INFO]:general    Loading nav.dat file: '/fgdata/Navaids/nav.dat.gz'
-[stderr]     5.20 [INFO]:navaid     nav.dat format version (/fgdata/Navaids/nav.dat.gz): 810
-[stderr]     5.20 [INFO]:navaid     nav.dat files load took: 6
-[stderr]     5.39 [INFO]:navaid     stage 1 commit took:186
-[stderr]     5.39 [INFO]:navaid     poi.dat files load took: 5
-[stderr]     5.39 [INFO]:navaid     poi.dat load took:5
-[stderr]     5.61 [INFO]:navaid     POI commit took:217
-[stderr]     5.62 [INFO]:navaid     awy.dat load took:0
-[stderr]     5.83 [INFO]:navaid     final commit took:218
-[stderr]     5.84 [INFO]:navaid     cache rebuild took:5398msec
-[stderr]     5.89 [INFO]:general    [wasm-init] idle_state 3->4 (fgInitNav done)
-[stderr]     5.91 [INFO]:view       Splash screen progress init-scenery
-[stderr]     5.91 [INFO]:general    [wasm-init] idle_state 4 start
-[stderr]     5.91 [INFO]:general    [wasm-init] calling fgInitGeneral
-[stderr]     5.93 [INFO]:general    General Initialization
-[stderr]     5.93 [INFO]:general    ======= ==============
-[stderr]     5.94 [INFO]:general    FG_ROOT = "Path "/fgdata""
+[stderr]     0.46 [WARN]:navaid     readStringProperty: unknown:apt.dat files
+[stderr]     0.46 [WARN]:navaid     NavCache: rebuild required for apt.dat files (no file in cache, but 1 such file found in scenery paths)
+[stderr]     0.47 [INFO]:navaid     NavCache: main cache rebuild required
+[stderr]     0.47 [INFO]:navaid     NavCache at:Path "/home/web_user/.fgfs/navdata_2024_2.cache"
+[stderr]     0.47 [INFO]:navaid     NavCache read-only flags is:0
+[stderr]     0.48 [INFO]:navaid     will create tables
+[stderr]     0.81 [INFO]:view       [wasm-frame] frame=10 dt_ms=51.925 avg_ms=52.674 sim_time=0
+[stderr]     1.93 [INFO]:view       [wasm-frame] frame=30 dt_ms=51.8198 avg_ms=52.2167 sim_time=0
+[stderr]     3.61 [INFO]:view       [wasm-frame] frame=60 dt_ms=51.855 avg_ms=52.0968 sim_time=0
+[stderr]     5.17 [INFO]:general    Loading apt.dat file: '/fgdata/Airports/apt.dat.gz'
+[stderr]     5.18 [INFO]:general    apt.dat format version (/fgdata/Airports/apt.dat.gz): 1100
+[stderr]     5.18 [INFO]:navaid     apt.dat files load took: 9
+[stderr]     5.21 [INFO]:general    Loaded data for 1 airports
+[stderr]     5.21 [INFO]:navaid     processing airports took:22
+[stderr]     5.21 [ALRT]:general    Cannot open file: Path ""
+[stderr]     5.21 [INFO]:general    Loading fix.dat file: '/fgdata/Navaids/fix.dat.gz'
+[stderr]     5.21 [INFO]:navaid     fix.dat files load took: 4
+[stderr]     5.22 [INFO]:general    Loading nav.dat file: '/fgdata/Navaids/nav.dat.gz'
+[stderr]     5.22 [INFO]:navaid     nav.dat format version (/fgdata/Navaids/nav.dat.gz): 810
+[stderr]     5.22 [INFO]:navaid     nav.dat files load took: 6
+[stderr]     5.40 [INFO]:navaid     stage 1 commit took:179
+[stderr]     5.40 [INFO]:navaid     poi.dat files load took: 3
+[stderr]     5.41 [INFO]:navaid     poi.dat load took:3
+[stderr]     5.63 [INFO]:navaid     POI commit took:227
+[stderr]     5.64 [INFO]:navaid     awy.dat load took:0
+[stderr]     5.86 [INFO]:navaid     final commit took:218
+[stderr]     5.86 [INFO]:navaid     cache rebuild took:5411msec
+[stderr]     5.91 [INFO]:general    [wasm-init] idle_state 3->4 (fgInitNav done)
+[stderr]     5.93 [INFO]:view       Splash screen progress init-scenery
+[stderr]     5.93 [INFO]:general    [wasm-init] idle_state 4 start
+[stderr]     5.93 [INFO]:general    [wasm-init] calling fgInitGeneral
+[stderr]     5.96 [INFO]:general    General Initialization
+[stderr]     5.96 [INFO]:general    ======= ==============
+[stderr]     5.96 [INFO]:general    FG_ROOT = "Path "/fgdata""
 [stderr]
-[stderr]     5.94 [INFO]:general    [wasm-init] fgInitGeneral done
-[stderr]     5.94 [INFO]:general    [wasm-init] commands done, creating matlib
-[stderr]     5.95 [INFO]:general    [wasm-init] idle_state 4 done
-[stderr]     5.95 [INFO]:general    Attempting to set starting position from airport code KSFO heading 270
-[stderr]     5.95 [WARN]:general    setPosFromAirportIDandHdg failed to get dynamics KSFO
-[stderr]     5.95 [INFO]:event      Reading timezone info from: Path "/fgdata/Timezone/timezone16.bin"
-[stderr]     5.95 [INFO]:terrain    Selected scenery is tilecache
-[stderr]     5.95 [INFO]:terrain    FGStgTerrain::init - init tilemgr
-[stderr]     5.96 [INFO]:terrain    Initializing Tile Manager subsystem.
-[stderr]     5.96 [INFO]:terrain    Initializing the tile cache.
-[stderr]     5.96 [INFO]:terrain      max cache size = 100
-[stderr]     5.96 [INFO]:terrain      current cache size = 0
-[stderr]     5.96 [INFO]:terrain      done with init()
-[stderr]     5.97 [INFO]:view       Splash screen progress finalize-position
-[stderr]     5.98 [INFO]:view       Splash screen progress creating-subsystems
-[stderr]     6.17 [INFO]:general    == Creating Subsystems
-[stderr]     6.20 [INFO]:input      Reading materials from Path "/fgdata/Materials/default/materials.xml"
-[stderr]     6.20 [INFO]:osg        Now checking for plug-in osgPlugins-3.6.5/osgdb_nvtt.so
-[stderr]     6.21 [WARN]:systems    No systems model specified for this model!
-[stderr]     6.21 [INFO]:systems    FlightRecorder: Recorder configuration #0
-[stderr]     6.21 [INFO]:systems    FlightRecorder: No custom configuration. Loading generic default recorder.
-[stderr]     6.22 [ALRT]:systems    FlightRecorder: No default flight recorder specified! Check defaults.xml!
-[stderr]     6.22 [ALRT]:systems    FlightRecorder: Configuration is invalid. Flight recorder disabled.
-[stderr]     6.23 [INFO]:systems    FlightRecorder: record size is 8 bytes
-[stderr]     6.24 [INFO]:general    Creating subsystems took:168
-[stderr]     6.24 [INFO]:view       Splash screen progress binding-subsystems
-[stderr]     6.24 [INFO]:general    Binding subsystems took:6
-[stderr]     6.25 [INFO]:view       Splash screen progress init-subsystems
-[stderr]     6.26 [INFO]:general    [wasm-subinit] tick=0 (near interpolator)
-[stderr]     6.26 [INFO]:general    [sg-subinit] time
-[stderr]     6.26 [INFO]:general    [wasm-subinit] tick=1 (near highlight)
-[stderr]     6.27 [INFO]:general    [sg-subinit] prop-interpolator
-[stderr]     6.27 [INFO]:general    [wasm-subinit] tick=2 (near gui)
-[stderr]     6.28 [INFO]:general    [sg-subinit] reflect
-[stderr]     6.29 [INFO]:general    [wasm-subinit] tick=3 (near properties)
-[stderr]     6.29 [INFO]:general    [sg-subinit] gui
-[stderr]     6.29 [WARN]:gui        menu without name:/fgdata/Aircraft/ufo/ufo-set.xml:132
-[stderr]     6.30 [WARN]:gui        menu item without <name> element:/fgdata/Aircraft/ufo/ufo-set.xml:134
-[stderr]     6.31 [INFO]:general    [wasm-subinit] tick=4 (near airport-dynamics)
-[stderr]     6.31 [INFO]:general    [wasm-subinit] tick=5 (near positioned-query)
-[stderr]     6.31 [INFO]:general    [sg-subinit] error-reporting
-[stderr]     6.32 [INFO]:general    [wasm-subinit] tick=6 (near performance-mon)
-[stderr]     6.33 [INFO]:general    [sg-subinit] terrasync
-[stderr]     6.33 [INFO]:general    [wasm-subinit] tick=7 (near http)
-[stderr]     6.34 [INFO]:general    [sg-subinit] properties
-[stderr]     6.34 [INFO]:general    [wasm-subinit] tick=8 (near dns)
-[stderr]     6.34 [INFO]:general    [sg-subinit] airport-dynamics
-[stderr]     6.34 [INFO]:general    [wasm-subinit] tick=9 (near environment)
-[stderr]     6.35 [INFO]:general    [sg-subinit] positioned-queries
-[stderr]     6.36 [INFO]:general    [wasm-subinit] tick=10 (near ephemeris)
-[stderr]     6.36 [INFO]:general    [sg-subinit] performance-mon
-[stderr]     6.37 [INFO]:general    [wasm-subinit] tick=11 (near xml-proprules)
-[stderr]     6.37 [INFO]:general    [sg-subinit] http
-[stderr]     6.38 [INFO]:general    [wasm-subinit] tick=12 (near route-manager)
-[stderr]     6.39 [INFO]:general    [sg-subinit] dns
-[stderr]     6.39 [INFO]:general    [wasm-subinit] tick=13 (near io)
-[stderr]     6.41 [INFO]:general    [sg-subinit] environment
-[stderr]     6.41 [INFO]:general    [sg-subinit] controller
-[stderr]     6.41 [INFO]:view       [wasm-frame] frame=120 dt_ms=2.28516 avg_ms=46.1915 sim_time=0
-[stderr]     6.42 [INFO]:general    [wasm-subinit] tick=14 (near logger)
-[stderr]     6.42 [INFO]:general    [sg-subinit] environment
-[stderr]     6.43 [INFO]:general    [sg-subinit] climate
-[stderr]     6.43 [INFO]:general    [wasm-subinit] tick=15 (near controls)
-[stderr]     6.44 [INFO]:general    [sg-subinit] environment
-[stderr]     6.44 [INFO]:general    [sg-subinit] ocean-state
-[stderr]     6.45 [INFO]:general    [wasm-subinit] tick=16 (near input)
-[stderr]     6.46 [INFO]:general    [sg-subinit] environment
-[stderr]     6.46 [INFO]:general    [sg-subinit] precipitation
-[stderr]     6.46 [INFO]:general    [wasm-subinit] tick=17 (near flight-history)
+[stderr]     5.96 [INFO]:general    [wasm-init] fgInitGeneral done
+[stderr]     5.97 [INFO]:general    [wasm-init] commands done, creating matlib
+[stderr]     5.97 [INFO]:general    [wasm-init] idle_state 4 done
+[stderr]     5.97 [INFO]:general    Attempting to set starting position from airport code KSFO heading 270
+[stderr]     5.97 [WARN]:general    setPosFromAirportIDandHdg failed to get dynamics KSFO
+[stderr]     5.98 [INFO]:event      Reading timezone info from: Path "/fgdata/Timezone/timezone16.bin"
+[stderr]     5.98 [INFO]:terrain    Selected scenery is tilecache
+[stderr]     5.98 [INFO]:terrain    FGStgTerrain::init - init tilemgr
+[stderr]     5.98 [INFO]:terrain    Initializing Tile Manager subsystem.
+[stderr]     5.98 [INFO]:terrain    Initializing the tile cache.
+[stderr]     5.99 [INFO]:terrain      max cache size = 100
+[stderr]     5.99 [INFO]:terrain      current cache size = 0
+[stderr]     5.99 [INFO]:terrain      done with init()
+[stderr]     5.99 [INFO]:view       Splash screen progress finalize-position
+[stderr]     6.01 [INFO]:view       Splash screen progress creating-subsystems
+[stderr]     6.19 [INFO]:general    == Creating Subsystems
+[stderr]     6.21 [INFO]:input      Reading materials from Path "/fgdata/Materials/default/materials.xml"
+[stderr]     6.22 [INFO]:osg        Now checking for plug-in osgPlugins-3.6.5/osgdb_nvtt.so
+[stderr]     6.23 [WARN]:systems    No systems model specified for this model!
+[stderr]     6.23 [INFO]:systems    FlightRecorder: Recorder configuration #0
+[stderr]     6.23 [INFO]:systems    FlightRecorder: No custom configuration. Loading generic default recorder.
+[stderr]     6.24 [ALRT]:systems    FlightRecorder: No default flight recorder specified! Check defaults.xml!
+[stderr]     6.25 [ALRT]:systems    FlightRecorder: Configuration is invalid. Flight recorder disabled.
+[stderr]     6.25 [INFO]:systems    FlightRecorder: record size is 8 bytes
+[stderr]     6.25 [INFO]:general    Creating subsystems took:165
+[stderr]     6.27 [INFO]:view       Splash screen progress binding-subsystems
+[stderr]     6.28 [INFO]:general    Binding subsystems took:6
+[stderr]     6.28 [INFO]:view       Splash screen progress init-subsystems
+[stderr]     6.28 [INFO]:general    [wasm-subinit] tick=0 (near interpolator)
+[stderr]     6.29 [INFO]:general    [sg-subinit] time
+[stderr]     6.29 [INFO]:general    [wasm-subinit] tick=1 (near highlight)
+[stderr]     6.30 [INFO]:general    [sg-subinit] prop-interpolator
+[stderr]     6.30 [INFO]:general    [wasm-subinit] tick=2 (near gui)
+[stderr]     6.31 [INFO]:general    [sg-subinit] reflect
+[stderr]     6.31 [INFO]:general    [wasm-subinit] tick=3 (near properties)
+[stderr]     6.32 [INFO]:general    [sg-subinit] gui
+[stderr]     6.32 [WARN]:gui        menu without name:/fgdata/Aircraft/ufo/ufo-set.xml:132
+[stderr]     6.33 [WARN]:gui        menu item without <name> element:/fgdata/Aircraft/ufo/ufo-set.xml:134
+[stderr]     6.33 [INFO]:general    [wasm-subinit] tick=4 (near airport-dynamics)
+[stderr]     6.33 [INFO]:general    [wasm-subinit] tick=5 (near positioned-query)
+[stderr]     6.33 [INFO]:general    [sg-subinit] error-reporting
+[stderr]     6.34 [INFO]:general    [wasm-subinit] tick=6 (near performance-mon)
+[stderr]     6.35 [INFO]:general    [sg-subinit] terrasync
+[stderr]     6.35 [INFO]:general    [wasm-subinit] tick=7 (near http)
+[stderr]     6.36 [INFO]:general    [sg-subinit] properties
+[stderr]     6.36 [INFO]:general    [wasm-subinit] tick=8 (near dns)
+[stderr]     6.37 [INFO]:general    [sg-subinit] airport-dynamics
+[stderr]     6.37 [INFO]:general    [wasm-subinit] tick=9 (near environment)
+[stderr]     6.38 [INFO]:general    [sg-subinit] positioned-queries
+[stderr]     6.38 [INFO]:general    [wasm-subinit] tick=10 (near ephemeris)
+[stderr]     6.38 [INFO]:general    [sg-subinit] performance-mon
+[stderr]     6.39 [INFO]:general    [wasm-subinit] tick=11 (near xml-proprules)
+[stderr]     6.40 [INFO]:general    [sg-subinit] http
+[stderr]     6.40 [INFO]:general    [wasm-subinit] tick=12 (near route-manager)
+[stderr]     6.41 [INFO]:general    [sg-subinit] dns
+[stderr]     6.42 [INFO]:general    [wasm-subinit] tick=13 (near io)
+[stderr]     6.43 [INFO]:general    [sg-subinit] environment
+[stderr]     6.43 [INFO]:general    [sg-subinit] controller
+[stderr]     6.43 [INFO]:view       [wasm-frame] frame=120 dt_ms=2.31006 avg_ms=46.2007 sim_time=0
+[stderr]     6.45 [INFO]:general    [wasm-subinit] tick=14 (near logger)
+[stderr]     6.45 [INFO]:general    [sg-subinit] environment
+[stderr]     6.46 [INFO]:general    [sg-subinit] climate
+[stderr]     6.46 [INFO]:general    [wasm-subinit] tick=15 (near controls)
 [stderr]     6.47 [INFO]:general    [sg-subinit] environment
-[stderr]     6.48 [INFO]:general    [sg-subinit] realwx
-[stderr]     6.49 [WARN]:environment RealWxController::update can't find airport with METAR within 10000NM
-[stderr]     6.49 [INFO]:general    [wasm-subinit] tick=18 (near ocean-state)
-[stderr]     6.49 [INFO]:general    [sg-subinit] environment
-[stderr]     6.50 [INFO]:general    [sg-subinit] terrainsampler
-[stderr]     6.50 [INFO]:general    [wasm-subinit] tick=19 (near flight)
+[stderr]     6.48 [INFO]:general    [sg-subinit] ocean-state
+[stderr]     6.48 [INFO]:general    [wasm-subinit] tick=16 (near input)
+[stderr]     6.50 [INFO]:general    [sg-subinit] environment
+[stderr]     6.50 [INFO]:general    [sg-subinit] precipitation
+[stderr]     6.50 [INFO]:general    [wasm-subinit] tick=17 (near flight-history)
 [stderr]     6.51 [INFO]:general    [sg-subinit] environment
-[stderr]     6.51 [INFO]:general    [sg-subinit] ridgelift
-[stderr]     6.52 [INFO]:general    [wasm-subinit] tick=20 (near systems)
-[stderr]     6.52 [INFO]:general    [sg-subinit] environment
-[stderr]     6.53 [INFO]:general    [sg-subinit] magvar
-[stderr]     6.54 [INFO]:general    [wasm-subinit] tick=21 (near instrumentation)
+[stderr]     6.52 [INFO]:general    [sg-subinit] realwx
+[stderr]     6.52 [WARN]:environment RealWxController::update can't find airport with METAR within 10000NM
+[stderr]     6.53 [INFO]:general    [wasm-subinit] tick=18 (near ocean-state)
 [stderr]     6.54 [INFO]:general    [sg-subinit] environment
-[stderr]     6.55 [INFO]:general    [wasm-subinit] tick=22 (near performance-db)
-[stderr]     6.64 [INFO]:general    [sg-subinit] ephemeris
-[stderr]     6.65 [INFO]:astro        Loading stars from Path "/fgdata/Astro/stars"
-[stderr]     6.66 [INFO]:astro        Loaded 9098 stars
-[stderr]     6.66 [INFO]:general    [wasm-subinit] tick=23 (near ATC)
-[stderr]     6.67 [INFO]:general    [sg-subinit] xml-proprules
-[stderr]     6.67 [INFO]:general    [wasm-subinit] tick=24 (near ai-model)
-[stderr]     6.68 [INFO]:general    [sg-subinit] route-manager
-[stderr]     6.68 [INFO]:general    [wasm-subinit] tick=25 (near mp)
-[stderr]     6.69 [INFO]:general    [sg-subinit] io
-[stderr]     6.69 [INFO]:general    [wasm-subinit] tick=26 (near simlink)
-[stderr]     6.70 [INFO]:general    [sg-subinit] logger
-[stderr]     6.71 [INFO]:general    [wasm-subinit] tick=27 (near replay)
-[stderr]     6.71 [INFO]:general    [sg-subinit] controls
-[stderr]     6.71 [INFO]:general    [wasm-subinit] tick=28 (near submodel-mgr)
-[stderr]     6.73 [INFO]:general    [sg-subinit] input
-[stderr]     6.74 [INFO]:general    [sg-subinit] input-mouse
-[stderr]     6.74 [ALRT]:general    Error:error-type-bad-data from error-3D-model-load::Failed to load 3D model:
-[stderr] 	/fgdata/Aircraft/ufo
-[stderr]     6.76 [WARN]:osg        Error reading file /fgdata/Aircraft/ufo: file not handled
-[stderr]     6.76 [INFO]:general    [wasm-subinit] tick=29 (near traffic-manager)
+[stderr]     6.56 [INFO]:general    [sg-subinit] terrainsampler
+[stderr]     6.57 [INFO]:general    [wasm-subinit] tick=19 (near flight)
+[stderr]     6.57 [INFO]:general    [sg-subinit] environment
+[stderr]     6.66 [INFO]:general    [sg-subinit] ridgelift
+[stderr]     6.67 [INFO]:general    [wasm-subinit] tick=20 (near systems)
+[stderr]     6.68 [INFO]:general    [sg-subinit] environment
+[stderr]     6.68 [INFO]:general    [sg-subinit] magvar
+[stderr]     6.68 [INFO]:general    [wasm-subinit] tick=21 (near instrumentation)
+[stderr]     6.68 [INFO]:general    [sg-subinit] environment
+[stderr]     6.69 [INFO]:general    [wasm-subinit] tick=22 (near performance-db)
+[stderr]     6.70 [INFO]:general    [sg-subinit] ephemeris
+[stderr]     6.70 [INFO]:astro        Loading stars from Path "/fgdata/Astro/stars"
+[stderr]     6.70 [INFO]:astro        Loaded 9098 stars
+[stderr]     6.71 [INFO]:general    [wasm-subinit] tick=23 (near ATC)
+[stderr]     6.71 [INFO]:general    [sg-subinit] xml-proprules
+[stderr]     6.71 [INFO]:general    [wasm-subinit] tick=24 (near ai-model)
+[stderr]     6.72 [INFO]:general    [sg-subinit] route-manager
+[stderr]     6.73 [INFO]:general    [wasm-subinit] tick=25 (near mp)
+[stderr]     6.73 [INFO]:general    [sg-subinit] io
+[stderr]     6.73 [INFO]:general    [wasm-subinit] tick=26 (near simlink)
+[stderr]     6.74 [INFO]:general    [sg-subinit] logger
+[stderr]     6.75 [INFO]:general    [wasm-subinit] tick=27 (near replay)
+[stderr]     6.76 [INFO]:general    [sg-subinit] controls
+[stderr]     6.76 [INFO]:general    [wasm-subinit] tick=28 (near submodel-mgr)
 [stderr]     6.77 [INFO]:general    [sg-subinit] input
-[stderr]     6.77 [INFO]:general    [sg-subinit] input-keyboard
-[stderr]     6.78 [INFO]:general    [wasm-subinit] tick=30 (near Canvas)
-[stderr]     6.79 [INFO]:general    [sg-subinit] input
-[stderr]     6.79 [INFO]:general    [wasm-subinit] tick=31 (near CanvasGUI)
-[stderr]     6.79 [INFO]:general    [sg-subinit] history
-[stderr]     6.79 [INFO]:general    [wasm-subinit] tick=32 (near voice)
-[stderr]     6.80 [INFO]:general    [sg-subinit] ocean_state
-[stderr]     6.81 [INFO]:general    [wasm-subinit] tick=33 (near lighting)
-[stderr]     6.81 [INFO]:general    [wasm-subinit] tick=34 (near events)
-[stderr]     6.84 [INFO]:general    [sg-subinit] flight
-[stderr]     6.88 [INFO]:general    [wasm-subinit] tick=35 (near aircraft-model)
-[stderr]     6.91 [INFO]:general    [sg-subinit] systems
-[stderr]     6.91 [INFO]:general    [wasm-subinit] tick=36 (near model-manager)
-[stderr]     6.94 [INFO]:general    [sg-subinit] instrumentation
-[stderr]     6.94 [INFO]:cockpit    Reading instruments from Path "/fgdata/Aircraft/ufo/Instruments/instrumentation.xml"
+[stderr]     6.77 [INFO]:general    [sg-subinit] input-mouse
+[stderr]     6.78 [ALRT]:general    Error:error-type-bad-data from error-3D-model-load::Failed to load 3D model:
+[stderr] 	/fgdata/Aircraft/ufo
+[stderr]     6.78 [WARN]:osg        Error reading file /fgdata/Aircraft/ufo: file not handled
+[stderr]     6.79 [INFO]:general    [wasm-subinit] tick=29 (near traffic-manager)
+[stderr]     6.80 [INFO]:general    [sg-subinit] input
+[stderr]     6.80 [INFO]:general    [sg-subinit] input-keyboard
+[stderr]     6.80 [INFO]:general    [wasm-subinit] tick=30 (near Canvas)
+[stderr]     6.81 [INFO]:general    [sg-subinit] input
+[stderr]     6.81 [INFO]:general    [wasm-subinit] tick=31 (near CanvasGUI)
+[stderr]     6.82 [INFO]:general    [sg-subinit] history
+[stderr]     6.82 [INFO]:general    [wasm-subinit] tick=32 (near voice)
+[stderr]     6.83 [INFO]:general    [sg-subinit] ocean_state
+[stderr]     6.83 [INFO]:general    [wasm-subinit] tick=33 (near lighting)
+[stderr]     6.84 [INFO]:general    [wasm-subinit] tick=34 (near events)
+[stderr]     6.87 [INFO]:general    [sg-subinit] flight
+[stderr]     6.92 [INFO]:general    [wasm-subinit] tick=35 (near aircraft-model)
+[stderr]     6.94 [INFO]:general    [sg-subinit] systems
+[stderr]     6.95 [INFO]:general    [wasm-subinit] tick=36 (near model-manager)
+[stderr]     6.95 [INFO]:general    [sg-subinit] instrumentation
+[stderr]     6.95 [INFO]:cockpit    Reading instruments from Path "/fgdata/Aircraft/ufo/Instruments/instrumentation.xml"
 [stderr]     6.96 [ALRT]:instrumentation KT-70 legacy instrument compatibility. Please update aircraft to use transponder directly
-[stderr]     6.97 [ALRT]:general    Cannot open file: Path "/fgdata/Navaids/range.term"
-[stderr]     6.99 [ALRT]:general    Cannot open file: Path "/fgdata/Navaids/range.low"
-[stderr]     6.99 [ALRT]:general    Cannot open file: Path "/fgdata/Navaids/range.high"
-[stderr]     6.99 [ALRT]:sound      Duplicate add of sample-group:avionics
-[stderr]     7.01 [ALRT]:sound      Duplicate add of sample-group:atc
-[stderr]     7.01 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/application-data-base-failed.wav' (relative to '')
+[stderr]     6.96 [ALRT]:general    Cannot open file: Path "/fgdata/Navaids/range.term"
+[stderr]     6.97 [ALRT]:general    Cannot open file: Path "/fgdata/Navaids/range.low"
+[stderr]     6.97 [ALRT]:general    Cannot open file: Path "/fgdata/Navaids/range.high"
+[stderr]     6.98 [ALRT]:sound      Duplicate add of sample-group:avionics
+[stderr]     6.98 [ALRT]:sound      Duplicate add of sample-group:atc
+[stderr]     6.98 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/application-data-base-failed.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/application-data-base-failed.wav
-[stderr]     7.02 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/bank-angle.wav' (relative to '')
+[stderr]     7.00 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/bank-angle.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/bank-angle.wav
-[stderr]     7.03 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/bank-angle-inop.wav' (relative to '')
+[stderr]     7.00 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/bank-angle-inop.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/bank-angle-inop.wav
-[stderr]     7.04 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/callouts-inop.wav' (relative to '')
+[stderr]     7.02 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/callouts-inop.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/callouts-inop.wav
-[stderr]     7.06 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/configuration-type-invalid.wav' (relative to '')
+[stderr]     7.03 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/configuration-type-invalid.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/configuration-type-invalid.wav
-[stderr]     7.07 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/dont-sink.wav' (relative to '')
+[stderr]     7.04 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/dont-sink.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/dont-sink.wav
-[stderr]     7.08 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/500-above.wav' (relative to '')
+[stderr]     7.05 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/500-above.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/500-above.wav
-[stderr]     7.09 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/glideslope.wav' (relative to '')
+[stderr]     7.07 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/glideslope.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/glideslope.wav
-[stderr]     7.10 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/glideslope-inop.wav' (relative to '')
+[stderr]     7.08 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/glideslope-inop.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/glideslope-inop.wav
-[stderr]     7.11 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/gpws-inop.wav' (relative to '')
+[stderr]     7.08 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/gpws-inop.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/gpws-inop.wav
-[stderr]     7.12 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/retard.wav' (relative to '')
+[stderr]     7.10 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/retard.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/retard.wav
-[stderr]     7.14 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/minimums.wav' (relative to '')
+[stderr]     7.11 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/minimums.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/minimums.wav
-[stderr]     7.16 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/100-above.wav' (relative to '')
+[stderr]     7.12 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/100-above.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/100-above.wav
-[stderr]     7.17 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/pull-up.wav' (relative to '')
+[stderr]     7.13 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/pull-up.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/pull-up.wav
 [stderr]     7.17 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/sink-rate.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/sink-rate.wav
-[stderr]     7.45 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/terrain.wav' (relative to '')
+[stderr]     7.18 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/terrain.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/terrain.wav
-[stderr]     7.47 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/too-low-flaps.wav' (relative to '')
+[stderr]     7.18 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/too-low-flaps.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/too-low-flaps.wav
-[stderr]     7.48 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/too-low-gear.wav' (relative to '')
+[stderr]     7.47 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/too-low-gear.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/too-low-gear.wav
-[stderr]     7.49 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/too-low-terrain.wav' (relative to '')
+[stderr]     7.48 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/too-low-terrain.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/too-low-terrain.wav
 [stderr]     7.50 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-2500.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/altitude-2500.wav
 [stderr]     7.51 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-1000.wav' (relative to '')
-[stderr] alDopplerVelocity() is deprecated, and only kept for compatibility with OpenAL 1.0. Use alSpeedOfSound() instead.
 [stderr] 	Sounds/mk-viii/altitude-1000.wav
-[stderr]     7.65 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-500.wav' (relative to '')
+[stderr]     7.53 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-500.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/altitude-500.wav
-[stderr]     7.66 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-400.wav' (relative to '')
+[stderr]     7.54 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-400.wav' (relative to '')
+[stderr] alDopplerVelocity() is deprecated, and only kept for compatibility with OpenAL 1.0. Use alSpeedOfSound() instead.
 [stderr] 	Sounds/mk-viii/altitude-400.wav
-[stderr]     7.67 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-300.wav' (relative to '')
+[stderr]     7.69 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-300.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/altitude-300.wav
-[stderr]     7.67 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-200.wav' (relative to '')
+[stderr]     7.70 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-200.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/altitude-200.wav
-[stderr]     7.68 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-100.wav' (relative to '')
+[stderr]     7.71 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-100.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/altitude-100.wav
-[stderr]     7.69 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-50.wav' (relative to '')
+[stderr]     7.71 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-50.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/altitude-50.wav
-[stderr]     7.69 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-40.wav' (relative to '')
+[stderr]     7.72 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-40.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/altitude-40.wav
-[stderr]     7.70 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-30.wav' (relative to '')
+[stderr]     7.73 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-30.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/altitude-30.wav
-[stderr]     7.70 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-20.wav' (relative to '')
+[stderr]     7.74 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-20.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/altitude-20.wav
-[stderr]     7.71 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-10.wav' (relative to '')
+[stderr]     7.75 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/mk-viii/altitude-10.wav' (relative to '')
 [stderr] 	Sounds/mk-viii/altitude-10.wav
-[stderr]     7.71 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/traffic.wav' (relative to '')
+[stderr]     7.76 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/traffic.wav' (relative to '')
 [stderr] 	Sounds/tcas/female/traffic.wav
-[stderr]     7.72 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/clear.wav' (relative to '')
+[stderr]     7.77 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/clear.wav' (relative to '')
 [stderr] 	Sounds/tcas/female/clear.wav
-[stderr]     7.72 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/climb.wav' (relative to '')
+[stderr]     7.78 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/climb.wav' (relative to '')
 [stderr] 	Sounds/tcas/female/climb.wav
-[stderr]     7.73 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/climb_now.wav' (relative to '')
+[stderr]     7.78 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/climb_now.wav' (relative to '')
 [stderr] 	Sounds/tcas/female/climb_now.wav
-[stderr]     7.74 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/climb_crossing.wav' (relative to '')
+[stderr]     7.79 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/climb_crossing.wav' (relative to '')
 [stderr] 	Sounds/tcas/female/climb_crossing.wav
-[stderr]     7.74 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/increase_climb.wav' (relative to '')
+[stderr]     7.79 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/increase_climb.wav' (relative to '')
 [stderr] 	Sounds/tcas/female/increase_climb.wav
-[stderr]     7.75 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/descend.wav' (relative to '')
+[stderr]     7.80 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/descend.wav' (relative to '')
 [stderr] 	Sounds/tcas/female/descend.wav
-[stderr]     7.75 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/descend_now.wav' (relative to '')
+[stderr]     7.80 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/descend_now.wav' (relative to '')
 [stderr] 	Sounds/tcas/female/descend_now.wav
-[stderr]     7.76 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/descend_crossing.wav' (relative to '')
+[stderr]     7.81 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/descend_crossing.wav' (relative to '')
 [stderr] 	Sounds/tcas/female/descend_crossing.wav
-[stderr]     7.77 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/increase_descent.wav' (relative to '')
+[stderr]     7.82 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/increase_descent.wav' (relative to '')
 [stderr] 	Sounds/tcas/female/increase_descent.wav
-[stderr]     7.77 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/adjust_vertical_speed.wav' (relative to '')
+[stderr]     7.82 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/adjust_vertical_speed.wav' (relative to '')
 [stderr] 	Sounds/tcas/female/adjust_vertical_speed.wav
-[stderr]     7.78 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/maintain_vertical_speed.wav' (relative to '')
+[stderr]     7.83 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/maintain_vertical_speed.wav' (relative to '')
 [stderr] 	Sounds/tcas/female/maintain_vertical_speed.wav
-[stderr]     7.79 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/monitor_vertical_speed.wav' (relative to '')
+[stderr]     7.83 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/monitor_vertical_speed.wav' (relative to '')
 [stderr] 	Sounds/tcas/female/monitor_vertical_speed.wav
-[stderr]     7.79 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/test_ok.wav' (relative to '')
+[stderr]     7.84 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/test_ok.wav' (relative to '')
 [stderr] 	Sounds/tcas/female/test_ok.wav
-[stderr]     7.80 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/test_fail.wav' (relative to '')
+[stderr]     7.84 [ALRT]:general    Error:error-type-not-found from error-audio-fx-load::SGSoundSample: couldn't find 'Sounds/tcas/female/test_fail.wav' (relative to '')
 [stderr] 	Sounds/tcas/female/test_fail.wav
-[stderr]     7.80 [INFO]:general    [wasm-subinit] tick=37 (near view-manager)
-[stderr]     7.81 [INFO]:general    [sg-subinit] xml-autopilot
-[stderr]     7.81 [INFO]:autopilot  Reading property-rule configuration from Path "/fgdata/Aircraft/ufo/ufo-autopilot.xml"
-[stderr]     7.81 [INFO]:autopilot  adding  property-rule subsystem unnamed_autopilot_0
-[stderr]     7.82 [INFO]:general    [wasm-subinit] tick=38 (near airport-lighting)
-[stderr]     7.82 [INFO]:general    [wasm-subinit] tick=39 (near sound)
-[stderr]     7.82 [INFO]:general    [sg-subinit] aircraft-performance-db
-[stderr]     7.83 [INFO]:general    [wasm-subinit] tick=40 (near nasal)
-[stderr]     7.83 [INFO]:general    [sg-subinit] ATC
-[stderr]     7.83 [INFO]:general    [wasm-subinit] tick=41 (near nasal)
-[stderr]     7.83 [INFO]:general    [sg-subinit] ai-model
-[stderr]     7.84 [INFO]:ai         finished AI Manager init
-[stderr]     7.84 [INFO]:general    [wasm-subinit] tick=42 (near nasal)
-[stderr]     7.85 [INFO]:general    [sg-subinit] mp
-[stderr]     7.85 [INFO]:network    FGMultiplayMgr - multiplayer mode disabled (no MP server specified).
-[stderr]     7.86 [INFO]:general    [wasm-subinit] tick=43 (near nasal)
-[stderr]     7.86 [INFO]:general    [sg-subinit] simlink
-[stderr]     7.86 [INFO]:general    [wasm-subinit] tick=44 (near nasal)
-[stderr]     7.87 [INFO]:general    [sg-subinit] replay
-[stderr]     7.87 [INFO]:systems    FlightRecorder: Recorder configuration #0
-[stderr]     7.87 [INFO]:systems    FlightRecorder: No custom configuration. Loading generic default recorder.
-[stderr]     7.88 [ALRT]:systems    FlightRecorder: No default flight recorder specified! Check defaults.xml!
-[stderr]     7.88 [ALRT]:systems    FlightRecorder: Configuration is invalid. Flight recorder disabled.
-[stderr]     7.88 [INFO]:systems    FlightRecorder: record size is 8 bytes
-[stderr]     7.88 [INFO]:general    [wasm-subinit] tick=45 (near nasal)
-[stderr]     7.89 [INFO]:general    [sg-subinit] submodel-mgr
-[stderr]     7.89 [INFO]:general    [wasm-subinit] tick=46 (near nasal)
-[stderr]     7.89 [INFO]:general    [sg-subinit] traffic-manager
-[stderr]     7.90 [INFO]:general    [wasm-subinit] tick=47 (near nasal)
-[stderr]     7.90 [INFO]:general    [wasm-subinit] tick=48 (near nasal)
-[stderr]     7.90 [INFO]:general    [sg-subinit] graphics-presets
-[stderr]     7.91 [ALRT]:gui        Failed to read graphics-properties.xml
-[stderr]     7.91 [INFO]:general    [wasm-subinit] tick=49 (near nasal)
-[stderr]     7.91 [INFO]:general    [sg-subinit] scenery
-[stderr]     7.92 [INFO]:general    [wasm-subinit] tick=50 (near nasal)
-[stderr]     7.92 [INFO]:general    [sg-subinit] Canvas
-[stderr]     7.92 [INFO]:general    [wasm-subinit] tick=51 (near nasal)
-[stderr]     7.92 [INFO]:general    [sg-subinit] CanvasGUI
-[stderr]     7.93 [INFO]:general    [wasm-subinit] tick=52 (near nasal)
-[stderr]     7.93 [INFO]:general    [sg-subinit] voice
-[stderr]     7.93 [INFO]:general    [wasm-subinit] tick=53 (near nasal)
-[stderr]     7.94 [INFO]:general    [sg-subinit] lighting
-[stderr]     7.94 [INFO]:general    [wasm-subinit] tick=54 (near nasal)
-[stderr]     7.94 [INFO]:general    [sg-subinit] events
-[stderr]     7.95 [INFO]:general    [wasm-subinit] tick=55 (near nasal)
-[stderr]     7.95 [INFO]:general    [sg-subinit] aircraft-model
-[stderr]     7.95 [INFO]:sound      Reading sound sound from Path "/fgdata/Aircraft/ufo/ufo-sound.xml"
-[stderr]     7.96 [INFO]:general    [wasm-subinit] tick=56 (near nasal)
-[stderr]     7.96 [INFO]:general    [sg-subinit] model-manager
-[stderr]     7.96 [INFO]:general    [wasm-subinit] tick=57 (near nasal)
-[stderr]     7.97 [INFO]:general    [sg-subinit] view-manager
-[stderr]     7.97 [INFO]:general    [wasm-subinit] tick=58 (near nasal)
-[stderr]     7.97 [INFO]:general    [sg-subinit] airport-lighting
-[stderr]     7.97 [ALRT]:general    Airport lights will run at full intensity: unable to read Path "": Failed to open file
+[stderr]     7.85 [INFO]:general    [wasm-subinit] tick=37 (near view-manager)
+[stderr]     7.86 [INFO]:general    [sg-subinit] xml-autopilot
+[stderr]     7.86 [INFO]:autopilot  Reading property-rule configuration from Path "/fgdata/Aircraft/ufo/ufo-autopilot.xml"
+[stderr]     7.86 [INFO]:autopilot  adding  property-rule subsystem unnamed_autopilot_0
+[stderr]     7.87 [INFO]:general    [wasm-subinit] tick=38 (near airport-lighting)
+[stderr]     7.87 [INFO]:general    [wasm-subinit] tick=39 (near sound)
+[stderr]     7.87 [INFO]:general    [sg-subinit] aircraft-performance-db
+[stderr]     7.87 [INFO]:general    [wasm-subinit] tick=40 (near nasal)
+[stderr]     7.88 [INFO]:general    [sg-subinit] ATC
+[stderr]     7.88 [INFO]:general    [wasm-subinit] tick=41 (near nasal)
+[stderr]     7.88 [INFO]:general    [sg-subinit] ai-model
+[stderr]     7.89 [INFO]:ai         finished AI Manager init
+[stderr]     7.89 [INFO]:general    [wasm-subinit] tick=42 (near nasal)
+[stderr]     7.89 [INFO]:general    [sg-subinit] mp
+[stderr]     7.90 [INFO]:network    FGMultiplayMgr - multiplayer mode disabled (no MP server specified).
+[stderr]     7.90 [INFO]:general    [wasm-subinit] tick=43 (near nasal)
+[stderr]     7.90 [INFO]:general    [sg-subinit] simlink
+[stderr]     7.91 [INFO]:general    [wasm-subinit] tick=44 (near nasal)
+[stderr]     7.91 [INFO]:general    [sg-subinit] replay
+[stderr]     7.91 [INFO]:systems    FlightRecorder: Recorder configuration #0
+[stderr]     7.92 [INFO]:systems    FlightRecorder: No custom configuration. Loading generic default recorder.
+[stderr]     7.92 [ALRT]:systems    FlightRecorder: No default flight recorder specified! Check defaults.xml!
+[stderr]     7.92 [ALRT]:systems    FlightRecorder: Configuration is invalid. Flight recorder disabled.
+[stderr]     7.92 [INFO]:systems    FlightRecorder: record size is 8 bytes
+[stderr]     7.93 [INFO]:general    [wasm-subinit] tick=45 (near nasal)
+[stderr]     7.93 [INFO]:general    [sg-subinit] submodel-mgr
+[stderr]     7.93 [INFO]:general    [wasm-subinit] tick=46 (near nasal)
+[stderr]     7.94 [INFO]:general    [sg-subinit] traffic-manager
+[stderr]     7.94 [INFO]:general    [wasm-subinit] tick=47 (near nasal)
+[stderr]     7.94 [INFO]:general    [wasm-subinit] tick=48 (near nasal)
+[stderr]     7.95 [INFO]:general    [sg-subinit] graphics-presets
+[stderr]     7.95 [ALRT]:gui        Failed to read graphics-properties.xml
+[stderr]     7.96 [INFO]:general    [wasm-subinit] tick=49 (near nasal)
+[stderr]     7.98 [INFO]:general    [sg-subinit] scenery
+[stderr]     7.98 [INFO]:general    [wasm-subinit] tick=50 (near nasal)
+[stderr]     7.98 [INFO]:general    [sg-subinit] Canvas
+[stderr]     7.99 [INFO]:general    [wasm-subinit] tick=51 (near nasal)
+[stderr]     7.99 [INFO]:general    [sg-subinit] CanvasGUI
+[stderr]     7.99 [INFO]:general    [wasm-subinit] tick=52 (near nasal)
+[stderr]     8.00 [INFO]:general    [sg-subinit] voice
+[stderr]     8.00 [INFO]:general    [wasm-subinit] tick=53 (near nasal)
+[stderr]     8.00 [INFO]:general    [sg-subinit] lighting
+[stderr]     8.01 [INFO]:general    [wasm-subinit] tick=54 (near nasal)
+[stderr]     8.01 [INFO]:general    [sg-subinit] events
+[stderr]     8.01 [INFO]:general    [wasm-subinit] tick=55 (near nasal)
+[stderr]     8.02 [INFO]:general    [sg-subinit] aircraft-model
+[stderr]     8.02 [INFO]:sound      Reading sound sound from Path "/fgdata/Aircraft/ufo/ufo-sound.xml"
+[stderr]     8.02 [INFO]:general    [wasm-subinit] tick=56 (near nasal)
+[stderr]     8.03 [INFO]:general    [sg-subinit] model-manager
+[stderr]     8.03 [INFO]:general    [wasm-subinit] tick=57 (near nasal)
+[stderr]     8.03 [INFO]:general    [sg-subinit] view-manager
+[stderr]     8.04 [INFO]:general    [wasm-subinit] tick=58 (near nasal)
+[stderr]     8.04 [INFO]:general    [sg-subinit] airport-lighting
+[stderr]     8.04 [ALRT]:general    Airport lights will run at full intensity: unable to read Path "": Failed to open file
 [stderr]  (thrown from /workspace/src/simgear/simgear/xml/easyxml.cxx:308)
-[stderr]     7.98 [INFO]:general    [wasm-subinit] tick=59 (near nasal)
-[stderr]     7.99 [INFO]:general    [wasm-subinit] tick=60 (near nasal)
-[stderr]     7.99 [INFO]:general    [sg-subinit] sound
-[stderr]     7.99 [INFO]:sound      Initializing OpenAL sound manager
-[stderr]     8.00 [INFO]:general    [wasm-subinit] tick=61 (near nasal)
-[stderr]     8.00 [INFO]:general    [wasm-subinit] tick=62 (near nasal)
-[stderr]     8.00 [INFO]:view       Splash screen progress finishing-subsystems
-[stderr]     8.11 [ALRT]:nasal      Nasal runtime error: setprop() value is not string or number
-[stderr]     8.28 [ALRT]:nasal        at /fgdata/Nasal/gui/gui.nas, line 1416
-[stderr]     8.30 [ALRT]:nasal        called from: /fgdata/Nasal/gui/gui.nas, line 1417
-[stderr]     8.30 [ALRT]:nasal        called from: /fgdata/Nasal/globals.nas, line 137
-[stderr]     8.30 [ALRT]:nasal      Nasal runtime error: setprop() value is not string or number
-[stderr]     8.31 [ALRT]:nasal        at /fgdata/Nasal/gui/gui.nas, line 1416
-[stderr]     8.31 [ALRT]:nasal        called from: /fgdata/Nasal/gui/gui.nas, line 1418
-[stderr]     8.31 [ALRT]:nasal        called from: /fgdata/Nasal/globals.nas, line 137
-[stderr]     8.32 [ALRT]:nasal      Nasal runtime error: undefined symbol: multiplayer
-[stderr]     8.32 [ALRT]:nasal        at /fgdata/Nasal/view.nas, line 610
-[stderr]     8.32 [ALRT]:nasal        called from: /fgdata/Nasal/view.nas, line 557
-[stderr]     8.33 [ALRT]:nasal        called from: /fgdata/Nasal/globals.nas, line 137
-[stderr]     8.33 [ALRT]:nasal      Nasal runtime error: No such member: list
-[stderr]     8.33 [ALRT]:nasal        at /fgdata/Nasal/view.nas, line 593
-[stderr]     8.34 [ALRT]:nasal        called from: /fgdata/Nasal/view.nas, line 580
-[stderr]     8.34 [ALRT]:nasal        called from: /fgdata/Nasal/view.nas, line 558
-[stderr]     8.34 [ALRT]:nasal        called from: /fgdata/Nasal/view.nas, line 634
-[stderr]     8.37 [ALRT]:nasal      Error loading module 'view': No such member: list (at /fgdata/Nasal/view.nas:593)
-[stderr]     8.38 [ALRT]:nasal      Nasal runtime error: While accessing member 'getValue': Type nil is not an object, it cannot have members
-[stderr]     8.38 [ALRT]:nasal        at /fgdata/Nasal/controls.nas, line 910
+[stderr]     8.05 [INFO]:general    [wasm-subinit] tick=59 (near nasal)
+[stderr]     8.05 [INFO]:general    [wasm-subinit] tick=60 (near nasal)
+[stderr]     8.05 [INFO]:general    [sg-subinit] sound
+[stderr]     8.06 [INFO]:sound      Initializing OpenAL sound manager
+[stderr]     8.06 [INFO]:general    [wasm-subinit] tick=61 (near nasal)
+[stderr]     8.06 [INFO]:general    [wasm-subinit] tick=62 (near nasal)
+[stderr]     8.07 [INFO]:view       Splash screen progress finishing-subsystems
+[stderr]     8.19 [ALRT]:nasal      Nasal runtime error: setprop() value is not string or number
+[stderr]     8.36 [ALRT]:nasal        at /fgdata/Nasal/gui/gui.nas, line 1416
+[stderr]     8.37 [ALRT]:nasal        called from: /fgdata/Nasal/gui/gui.nas, line 1417
 [stderr]     8.38 [ALRT]:nasal        called from: /fgdata/Nasal/globals.nas, line 137
-[stderr]     8.39 [ALRT]:nasal      Nasal runtime error: nil used in numeric context
-[stderr]     8.40 [ALRT]:nasal        at /fgdata/Nasal/controls.nas, line 918
-[stderr]     8.40 [ALRT]:nasal        called from: /fgdata/Nasal/controls.nas, line 924
-[stderr]     8.41 [ALRT]:nasal        called from: /fgdata/Nasal/globals.nas, line 137
-[stderr]     8.41 [ALRT]:nasal      Nasal runtime error: undefined symbol: mp_broadcast
-[stderr]     8.41 [ALRT]:nasal        at /fgdata/Nasal/scenery.nas, line 82
-[stderr]     8.42 [ALRT]:nasal      Error loading module 'scenery': undefined symbol: mp_broadcast (at /fgdata/Nasal/scenery.nas:82)
-[stderr]     8.42 [ALRT]:io         loadxml: Cannot find XML property file 'Path "Aircraft/ufo/Dialogs/status.xml"'.
-[stderr]     8.42 [ALRT]:general    Error:error-type-not-found from error-xml-load-command::loadxml: no such file:Aircraft/ufo/Dialogs/status.xml
-[stderr] 	Aircraft/ufo/Dialogs/status.xml
-[stderr]     8.45 [ALRT]:nasal      Nasal runtime error: Dialog class: XML dialog must have <name>
-[stderr]     8.45 [ALRT]:nasal        at /fgdata/Nasal/gui/gui.nas, line 236
-[stderr]     8.46 [ALRT]:nasal        called from: /fgdata/Nasal/gui/gui.nas, line 217
+[stderr]     8.38 [ALRT]:nasal      Nasal runtime error: setprop() value is not string or number
+[stderr]     8.38 [ALRT]:nasal        at /fgdata/Nasal/gui/gui.nas, line 1416
+[stderr]     8.39 [ALRT]:nasal        called from: /fgdata/Nasal/gui/gui.nas, line 1418
+[stderr]     8.39 [ALRT]:nasal        called from: /fgdata/Nasal/globals.nas, line 137
+[stderr]     8.39 [ALRT]:nasal      Nasal runtime error: undefined symbol: multiplayer
+[stderr]     8.40 [ALRT]:nasal        at /fgdata/Nasal/view.nas, line 610
+[stderr]     8.40 [ALRT]:nasal        called from: /fgdata/Nasal/view.nas, line 557
+[stderr]     8.40 [ALRT]:nasal        called from: /fgdata/Nasal/globals.nas, line 137
+[stderr]     8.41 [ALRT]:nasal      Nasal runtime error: No such member: list
+[stderr]     8.41 [ALRT]:nasal        at /fgdata/Nasal/view.nas, line 593
+[stderr]     8.41 [ALRT]:nasal        called from: /fgdata/Nasal/view.nas, line 580
+[stderr]     8.42 [ALRT]:nasal        called from: /fgdata/Nasal/view.nas, line 558
+[stderr]     8.42 [ALRT]:nasal        called from: /fgdata/Nasal/view.nas, line 634
+[stderr]     8.42 [ALRT]:nasal      Error loading module 'view': No such member: list (at /fgdata/Nasal/view.nas:593)
+[stderr]     8.45 [ALRT]:nasal      Nasal runtime error: While accessing member 'getValue': Type nil is not an object, it cannot have members
+[stderr]     8.46 [ALRT]:nasal        at /fgdata/Nasal/controls.nas, line 910
 [stderr]     8.46 [ALRT]:nasal        called from: /fgdata/Nasal/globals.nas, line 137
-[stderr]     8.46 [ALRT]:nasal      Nasal runtime error: container index not scalar
-[stderr]     8.47 [ALRT]:nasal        at /fgdata/Nasal/gui/gui.nas, line 219
-[stderr]     8.47 [ALRT]:nasal        called from: /fgdata/Aircraft/ufo/Nasal/ufo.nas, line 39
-[stderr]     8.47 [ALRT]:nasal      Error loading module 'ufo': container index not scalar (at /fgdata/Nasal/gui/gui.nas:219)
-[stderr]     8.48 [ALRT]:general    Error:error-type-not-found from error-aircraft-systems::Missing nasal file for module:aar
+[stderr]     8.46 [ALRT]:nasal      Nasal runtime error: nil used in numeric context
+[stderr]     8.47 [ALRT]:nasal        at /fgdata/Nasal/controls.nas, line 918
+[stderr]     8.47 [ALRT]:nasal        called from: /fgdata/Nasal/controls.nas, line 924
+[stderr]     8.47 [ALRT]:nasal        called from: /fgdata/Nasal/globals.nas, line 137
+[stderr]     8.48 [ALRT]:nasal      Nasal runtime error: undefined symbol: mp_broadcast
+[stderr]     8.48 [ALRT]:nasal        at /fgdata/Nasal/scenery.nas, line 82
+[stderr]     8.48 [ALRT]:nasal      Error loading module 'scenery': undefined symbol: mp_broadcast (at /fgdata/Nasal/scenery.nas:82)
+[stderr]     8.49 [ALRT]:io         loadxml: Cannot find XML property file 'Path "Aircraft/ufo/Dialogs/status.xml"'.
+[stderr]     8.49 [ALRT]:general    Error:error-type-not-found from error-xml-load-command::loadxml: no such file:Aircraft/ufo/Dialogs/status.xml
+[stderr] 	Aircraft/ufo/Dialogs/status.xml
+[stderr]     8.50 [ALRT]:nasal      Nasal runtime error: Dialog class: XML dialog must have <name>
+[stderr]     8.51 [ALRT]:nasal        at /fgdata/Nasal/gui/gui.nas, line 236
+[stderr]     8.53 [ALRT]:nasal        called from: /fgdata/Nasal/gui/gui.nas, line 217
+[stderr]     8.54 [ALRT]:nasal        called from: /fgdata/Nasal/globals.nas, line 137
+[stderr]     8.54 [ALRT]:nasal      Nasal runtime error: container index not scalar
+[stderr]     8.55 [ALRT]:nasal        at /fgdata/Nasal/gui/gui.nas, line 219
+[stderr]     8.55 [ALRT]:nasal        called from: /fgdata/Aircraft/ufo/Nasal/ufo.nas, line 39
+[stderr]     8.56 [ALRT]:nasal      Error loading module 'ufo': container index not scalar (at /fgdata/Nasal/gui/gui.nas:219)
+[stderr]     8.56 [ALRT]:general    Error:error-type-not-found from error-aircraft-systems::Missing nasal file for module:aar
 [stderr] 	Aircraft/Generic/aar.nas
-[stderr]     8.48 [INFO]:general    After TimeManager::setTimeOffset(): system-offset, warp = 0
-[stderr]     8.49 [ALRT]:gui        GUI: _createMenuBar implementation not found
-[stderr]     8.49 [INFO]:autopilot  route manager, current-wp is now -1
-[stderr]     8.49 [ALRT]:ai         Submodels: Unable to read AI submodel list
-[stderr]     8.50 [INFO]:general    Subsystems postinit took:8
-[stderr]     8.50 [INFO]:general
+[stderr]     8.57 [INFO]:general    After TimeManager::setTimeOffset(): system-offset, warp = 0
+[stderr]     8.58 [ALRT]:gui        GUI: _createMenuBar implementation not found
+[stderr]     8.58 [INFO]:autopilot  route manager, current-wp is now -1
+[stderr]     8.59 [ALRT]:ai         Submodels: Unable to read AI submodel list
+[stderr]     8.60 [INFO]:general    Subsystems postinit took:9
+[stderr]     8.61 [INFO]:general
 [stderr]
-[stderr]     8.54 [INFO]:view       Splash screen progress finalize-position
-[stderr]     8.54 [INFO]:terrain    FGTileMgr: at lon = -122.375deg, lat = 37.6211deg, elev = -3047.7m, scheduling needed for:-123:2, 37:4, visibility=20000
-[stderr]     8.54 [INFO]:terrain    scheduling needed tiles for -123:2, 37:4, tile-width-m:22041.9, tile-height-m:13914.9
-[stderr]     8.55 [ALRT]:terrain    Ack! unknown use material name = Ocean
-[stderr]     8.55 [WARN]:environment RealWxController::update can't find airport with METAR within 10000NM
-[stderr]     8.55 [INFO]:environment NoaaMetarRealWxController::update(): spawning load request for station-id 'KSFO'
-[stderr]     8.56 [INFO]:io         browser fetch start: https://tgftp.nws.noaa.gov/data/observations/metar/stations/KSFO.TXT
-[stderr]     8.85 [INFO]:io         browser fetch failed for https://tgftp.nws.noaa.gov/data/observations/metar/stations/KSFO.TXT status=0 (Not Found)
-[stderr]     8.86 [WARN]:io         HTTP request: set failure:2 reason Not Found
-[stderr]     8.86 [INFO]:environment metar download failure
-[stderr]     8.91 [INFO]:view       [wasm-frame] frame=180 dt_ms=56.8149 avg_ms=40.0919 sim_time=0
-[stderr]    10.34 [ALRT]:nasal      Nasal runtime error: nil used in numeric context
-[stderr]    10.35 [ALRT]:nasal        at /fgdata/Nasal/emexec.nas, line 153
-[stderr]    10.35 [ALRT]:nasal        called from: /fgdata/Nasal/emexec.nas, line 159
-[stderr]    12.33 [INFO]:view       [wasm-frame] frame=240 dt_ms=53.3401 avg_ms=43.2369 sim_time=0
-[stderr]    12.39 [ALRT]:nasal      Nasal runtime error: nil used in numeric context
-[stderr]    12.40 [ALRT]:nasal        at /fgdata/Nasal/emexec.nas, line 153
-[stderr]    12.40 [ALRT]:nasal        called from: /fgdata/Nasal/emexec.nas, line 159
-[stderr]    14.43 [ALRT]:nasal      Nasal runtime error: nil used in numeric context
-[stderr]    14.44 [ALRT]:nasal        at /fgdata/Nasal/emexec.nas, line 153
-[stderr]    14.44 [ALRT]:nasal        called from: /fgdata/Nasal/emexec.nas, line 159
-[stderr]    14.55 [WARN]:general    finalizePosition: timed out waiting for METAR fetch
+[stderr]     8.62 [INFO]:view       Splash screen progress finalize-position
+[stderr]     8.63 [INFO]:terrain    FGTileMgr: at lon = -122.375deg, lat = 37.6211deg, elev = -3047.7m, scheduling needed for:-123:2, 37:4, visibility=20000
+[stderr]     8.63 [INFO]:terrain    scheduling needed tiles for -123:2, 37:4, tile-width-m:22041.9, tile-height-m:13914.9
+[stderr]     8.63 [ALRT]:terrain    Ack! unknown use material name = Ocean
+[stderr]     8.64 [WARN]:environment RealWxController::update can't find airport with METAR within 10000NM
+[stderr]     8.64 [INFO]:environment NoaaMetarRealWxController::update(): spawning load request for station-id 'KSFO'
+[stderr]     8.65 [INFO]:io         browser fetch start: https://tgftp.nws.noaa.gov/data/observations/metar/stations/KSFO.TXT
+[stderr]     8.97 [INFO]:view       [wasm-frame] frame=180 dt_ms=52.6448 avg_ms=40.4213 sim_time=0
+[stderr]     8.98 [INFO]:io         browser fetch failed for https://tgftp.nws.noaa.gov/data/observations/metar/stations/KSFO.TXT status=0 (Not Found)
+[stderr]     8.98 [WARN]:io         HTTP request: set failure:2 reason Not Found
+[stderr]     8.99 [INFO]:environment metar download failure
+[stderr]    10.46 [ALRT]:nasal      Nasal runtime error: nil used in numeric context
+[stderr]    10.47 [ALRT]:nasal        at /fgdata/Nasal/emexec.nas, line 153
+[stderr]    10.47 [ALRT]:nasal        called from: /fgdata/Nasal/emexec.nas, line 159
+[stderr]    12.41 [INFO]:view       [wasm-frame] frame=240 dt_ms=53.6799 avg_ms=43.5463 sim_time=0
+[stderr]    12.47 [ALRT]:nasal      Nasal runtime error: nil used in numeric context
+[stderr]    12.48 [ALRT]:nasal        at /fgdata/Nasal/emexec.nas, line 153
+[stderr]    12.49 [ALRT]:nasal        called from: /fgdata/Nasal/emexec.nas, line 159
+[stderr]    14.47 [ALRT]:nasal      Nasal runtime error: nil used in numeric context
+[stderr]    14.48 [ALRT]:nasal        at /fgdata/Nasal/emexec.nas, line 153
+[stderr]    14.48 [ALRT]:nasal        called from: /fgdata/Nasal/emexec.nas, line 159
+[stderr]    14.53 [WARN]:general    finalizePosition: timed out waiting for METAR fetch
 [stderr]    14.63 [INFO]:view       Emscripten: marking /sim/sceneryloaded=true (inline WebGL2 mode)
 [stderr]    14.69 [WARN]:general    command not found: 'clear-message'
-[stderr]    14.72 [WARN]:general    command not found: 'clear-message'
-[stderr]    14.77 [WARN]:general    command not found: 'clear-message'
-[stderr]    14.80 [WARN]:general    command not found: 'clear-message'
-[stderr]    14.86 [WARN]:general    command not found: 'clear-message'
-[stderr]    14.88 [WARN]:general    command not found: 'clear-message'
-[stderr]    14.95 [WARN]:general    command not found: 'clear-message'
-[stderr]    14.98 [WARN]:general    command not found: 'clear-message'
-[stderr]    15.01 [WARN]:general    command not found: 'clear-message'
+[stderr]    14.73 [WARN]:general    command not found: 'clear-message'
+[stderr]    14.78 [WARN]:general    command not found: 'clear-message'
+[stderr]    14.81 [WARN]:general    command not found: 'clear-message'
+[stderr]    14.87 [WARN]:general    command not found: 'clear-message'
+[stderr]    14.91 [WARN]:general    command not found: 'clear-message'
+[stderr]    14.97 [WARN]:general    command not found: 'clear-message'
+[stderr]    15.00 [WARN]:general    command not found: 'clear-message'
 [stderr]    15.07 [WARN]:general    command not found: 'clear-message'
 [stderr]    15.09 [WARN]:general    command not found: 'clear-message'
-[stderr]    15.15 [WARN]:general    command not found: 'clear-message'
+[stderr]    15.13 [WARN]:general    command not found: 'clear-message'
 [stderr]    15.18 [WARN]:general    command not found: 'clear-message'
-[stderr]    15.20 [WARN]:general    command not found: 'clear-message'
-[stderr]    15.38 [INFO]:view       [wasm-frame] frame=300 dt_ms=2.72021 avg_ms=42.1716 sim_time=0.883333
-[stderr]    16.37 [ALRT]:nasal      Nasal runtime error: nil used in numeric context
-[stderr]    16.39 [ALRT]:nasal        at /fgdata/Nasal/emexec.nas, line 153
-[stderr]    16.46 [ALRT]:nasal        called from: /fgdata/Nasal/emexec.nas, line 159
-[stderr]    17.40 [INFO]:view       [wasm-frame] frame=360 dt_ms=2.82007 avg_ms=35.7583 sim_time=2.9
-[stderr]    18.38 [WARN]:environment RealWxController::update can't find airport with METAR within 10000NM
-[stderr]    18.46 [ALRT]:nasal      Nasal runtime error: nil used in numeric context
-[stderr]    18.48 [ALRT]:nasal        at /fgdata/Nasal/emexec.nas, line 153
-[stderr]    18.55 [ALRT]:nasal        called from: /fgdata/Nasal/emexec.nas, line 159
-[stderr]    18.58 [INFO]:environment NoaaMetarRealWxController::update(): spawning load request for station-id 'KSFO'
-[stderr]    18.60 [INFO]:io         browser fetch start: https://tgftp.nws.noaa.gov/data/observations/metar/stations/KSFO.TXT
-[stderr]    18.68 [INFO]:io         browser fetch failed for https://tgftp.nws.noaa.gov/data/observations/metar/stations/KSFO.TXT status=0 (Not Found)
-[stderr]    18.70 [WARN]:io         HTTP request: set failure:2 reason Not Found
-[stderr]    18.76 [INFO]:environment metar download failure
+[stderr]    15.21 [WARN]:general    command not found: 'clear-message'
+[stderr]    15.51 [INFO]:view       [wasm-frame] frame=300 dt_ms=2.97021 avg_ms=42.0444 sim_time=1.01667
+[stderr]    16.47 [ALRT]:nasal      Nasal runtime error: nil used in numeric context
+[stderr]    16.50 [ALRT]:nasal        at /fgdata/Nasal/emexec.nas, line 153
+[stderr]    16.56 [ALRT]:nasal        called from: /fgdata/Nasal/emexec.nas, line 159
+[stderr]    17.67 [INFO]:view       [wasm-frame] frame=360 dt_ms=3.69019 avg_ms=35.8184 sim_time=3.18333
+[stderr]    18.47 [WARN]:environment RealWxController::update can't find airport with METAR within 10000NM
+[stderr]    18.51 [ALRT]:nasal      Nasal runtime error: nil used in numeric context
+[stderr]    18.57 [ALRT]:nasal        at /fgdata/Nasal/emexec.nas, line 153
+[stderr]    18.60 [ALRT]:nasal        called from: /fgdata/Nasal/emexec.nas, line 159
+[stderr]    18.67 [INFO]:environment NoaaMetarRealWxController::update(): spawning load request for station-id 'KSFO'
+[stderr]    18.70 [INFO]:io         browser fetch start: https://tgftp.nws.noaa.gov/data/observations/metar/stations/KSFO.TXT
+[stderr]    18.78 [INFO]:io         browser fetch failed for https://tgftp.nws.noaa.gov/data/observations/metar/stations/KSFO.TXT status=0 (Not Found)

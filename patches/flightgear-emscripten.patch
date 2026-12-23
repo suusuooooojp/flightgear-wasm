@@ -55,6 +55,74 @@ index 23c2b4a..4361acd 100755
      }
  #endif
  
+diff --git a/src/Main/main.cxx b/src/Main/main.cxx
+old mode 100755
+new mode 100644
+index 5ff692e..a5efa48
+--- a/src/Main/main.cxx
++++ b/src/Main/main.cxx
+@@ -329,6 +329,7 @@ static void fgIdleFunction ( void ) {
+     } else if (idle_state == 3) {
+         bool done = fgInitNav();
+         if (done) {
++          SG_LOG(SG_GENERAL, SG_INFO, "[wasm-init] idle_state 3->4 (fgInitNav done)");
+           ++idle_state;
+           fgSplashProgress("init-scenery");
+           // now the nav-cache is built, we can let other copies of FG run in parallel
+@@ -337,13 +338,16 @@ static void fgIdleFunction ( void ) {
+         }
+     } else if (idle_state == 4) {
+         idle_state++;
++        SG_LOG(SG_GENERAL, SG_INFO, "[wasm-init] idle_state 4 start");
+ 
+         mgr->add<TimeManager>();
++        SG_LOG(SG_GENERAL, SG_INFO, "[wasm-init] calling fgInitGeneral");
+ 
+         // Do some quick general initializations
+         if( !fgInitGeneral()) {
+             throw sg_exception("General initialization failed");
+         }
++        SG_LOG(SG_GENERAL, SG_INFO, "[wasm-init] fgInitGeneral done");
+ 
+         // now we have commands up
+         flightgear::delayedSentryInit();
+@@ -355,11 +359,13 @@ static void fgIdleFunction ( void ) {
+         fgInitSceneCommands();
+ 
+         flightgear::registerSubsystemCommands(globals->get_commands());
++        SG_LOG(SG_GENERAL, SG_INFO, "[wasm-init] commands done, creating matlib");
+ 
+         ////////////////////////////////////////////////////////////////////
+         // Initialize the material manager
+         ////////////////////////////////////////////////////////////////////
+         globals->set_matlib( new SGMaterialLib );
++        SG_LOG(SG_GENERAL, SG_INFO, "[wasm-init] idle_state 4 done");
+ 
+     } else if ((idle_state == 5) || (idle_state == 2005)) {
+         idle_state+=2;
+@@ -406,6 +412,22 @@ static void fgIdleFunction ( void ) {
+ 
+         fgSplashProgress("init-subsystems");
+     } else if (idle_state == 9) {
++#if defined(__EMSCRIPTEN__)
++        static int _wasmSubIdx = 0;
++        static const char* const _wasmSubNames[] = {
++            "interpolator", "highlight", "gui",
++            "properties", "airport-dynamics", "positioned-query", "performance-mon",
++            "http", "dns", "environment", "ephemeris", "xml-proprules",
++            "route-manager", "io", "logger", "controls", "input", "flight-history",
++            "ocean-state", "flight", "systems", "instrumentation", "performance-db",
++            "ATC", "ai-model", "mp", "simlink", "replay", "submodel-mgr", "traffic-manager",
++            "Canvas", "CanvasGUI", "voice", "lighting", "events", "aircraft-model",
++            "model-manager", "view-manager", "airport-lighting", "sound", "nasal", nullptr
++        };
++        SG_LOG(SG_GENERAL, SG_INFO, "[wasm-subinit] tick=" << _wasmSubIdx
++               << " (near " << (_wasmSubNames[_wasmSubIdx < 41 ? _wasmSubIdx : 40]) << ")");
++        _wasmSubIdx++;
++#endif
+         SGSubsystem::InitStatus status = mgr->incrementalInit();
+         if ( status == SGSubsystem::INIT_DONE) {
+           ++idle_state;
 diff --git a/src/Scripting/NasalCanvas.cxx b/src/Scripting/NasalCanvas.cxx
 index 87307cf..8fd4fcc 100644
 --- a/src/Scripting/NasalCanvas.cxx
@@ -150,7 +218,7 @@ index 433f01e..1bb455f 100644
 diff --git a/src/Viewer/fg_os_osgviewer.cxx b/src/Viewer/fg_os_osgviewer.cxx
 old mode 100755
 new mode 100644
-index 30fb86a..15b542c
+index 30fb86a..45c8d06
 --- a/src/Viewer/fg_os_osgviewer.cxx
 +++ b/src/Viewer/fg_os_osgviewer.cxx
 @@ -58,6 +58,11 @@
@@ -186,7 +254,7 @@ index 30fb86a..15b542c
  
          WindowBuilder::initWindowBuilder();
          CameraGroup::buildDefaultGroup(view);
-@@ -291,6 +303,93 @@ struct AffinityControl : SGPropertyChangeListener {
+@@ -291,6 +303,129 @@ struct AffinityControl : SGPropertyChangeListener {
  };
  
  
@@ -237,6 +305,28 @@ index 30fb86a..15b542c
 +EMSCRIPTEN_KEEPALIVE double fg_wasm_get_avg_frame_ms() {
 +    return _emFrameCount > 0 ? (_emTotalFrameMs / _emFrameCount) : 0.0;
 +}
++EMSCRIPTEN_KEEPALIVE double fg_wasm_get_sim_time() {
++    return globals ? globals->get_sim_time_sec() : 0.0;
++}
++EMSCRIPTEN_KEEPALIVE int fg_wasm_get_scenery_loaded() {
++    return (globals && globals->get_props()) ? (fgGetBool("/sim/sceneryloaded", false) ? 1 : 0) : 0;
++}
++EMSCRIPTEN_KEEPALIVE double fg_wasm_get_heading_offset() {
++    return (globals && globals->get_props()) ? fgGetDouble("/sim/current-view/heading-offset-deg", 0.0) : 0.0;
++}
++EMSCRIPTEN_KEEPALIVE double fg_wasm_get_pitch_offset() {
++    return (globals && globals->get_props()) ? fgGetDouble("/sim/current-view/pitch-offset-deg", 0.0) : 0.0;
++}
++EMSCRIPTEN_KEEPALIVE double fg_wasm_get_fov() {
++    return (globals && globals->get_props()) ? fgGetDouble("/sim/current-view/field-of-view", 0.0) : 0.0;
++}
++EMSCRIPTEN_KEEPALIVE void fg_wasm_set_camera_view(double hdg, double pitch, double fov) {
++    if (!globals || !globals->get_props()) return;
++    fgSetDouble("/sim/current-view/heading-offset-deg", hdg);
++    fgSetDouble("/sim/current-view/pitch-offset-deg", pitch);
++    if (fov > 1.0 && fov < 170.0)
++        fgSetDouble("/sim/current-view/field-of-view", fov);
++}
 +EMSCRIPTEN_KEEPALIVE double fg_wasm_get_prop_double(const char* path) {
 +    if (!path || !globals || !globals->get_props()) return 0.0;
 +    return fgGetDouble(path, 0.0);
@@ -261,7 +351,21 @@ index 30fb86a..15b542c
 +        return;
 +    }
 +    double t0 = emscripten_get_now();
-+    fgRunOneFrame(viewer_base);
++    try {
++        fgRunOneFrame(viewer_base);
++    } catch (const sg_exception& e) {
++        SG_LOG(SG_VIEW, SG_ALERT, "[wasm-exception] sg_exception: " << e.getFormattedMessage());
++        emscripten_cancel_main_loop();
++        return;
++    } catch (const std::exception& e) {
++        SG_LOG(SG_VIEW, SG_ALERT, "[wasm-exception] std::exception: " << e.what());
++        emscripten_cancel_main_loop();
++        return;
++    } catch (...) {
++        SG_LOG(SG_VIEW, SG_ALERT, "[wasm-exception] unknown C++ exception in frame tick");
++        emscripten_cancel_main_loop();
++        return;
++    }
 +    double dt = emscripten_get_now() - t0;
 +    _emFrameCount++;
 +    _emLastFrameMs = dt;
@@ -280,7 +384,7 @@ index 30fb86a..15b542c
  int fgOSMainLoop()
  {
      AffinityControl affinity_control;
-@@ -312,40 +411,14 @@ int fgOSMainLoop()
+@@ -312,40 +447,14 @@ int fgOSMainLoop()
          }
      }
  
@@ -327,7 +431,7 @@ index 30fb86a..15b542c
  
      flightgear::addSentryBreadcrumb("main loop exited", "info");
      return status;
-@@ -375,6 +448,10 @@ void fgOSInit(int* argc, char** argv)
+@@ -375,6 +484,10 @@ void fgOSInit(int* argc, char** argv)
      cocoaRegisterTerminateHandler();
  #endif
  
@@ -338,3 +442,22 @@ index 30fb86a..15b542c
      globals->set_renderer(new FGRenderer);
      globals->get_renderer()->init();
      WindowSystemAdapter::setWSA(new WindowSystemAdapter);
+diff --git a/src/Viewer/renderer.cxx b/src/Viewer/renderer.cxx
+index bde4958..04222aa 100644
+--- a/src/Viewer/renderer.cxx
++++ b/src/Viewer/renderer.cxx
+@@ -450,6 +450,14 @@ bool FGRenderer::runInitOperation()
+ 
+ void FGRenderer::update()
+ {
++#if defined(__EMSCRIPTEN__)
++    if (_position_finalized && _position_finalized->getBoolValue() &&
++        fgGetInt("/sim/session", 0) > 0 &&
++        _scenery_loaded && !_scenery_loaded->getBoolValue()) {
++        SG_LOG(SG_VIEW, SG_INFO, "Emscripten: marking /sim/sceneryloaded=true (inline WebGL2 mode)");
++        _scenery_loaded->setBoolValue(true);
++    }
++#endif
+     if (!_position_finalized || !_scenery_loaded->getBoolValue()) {
+         _splash_alpha->setDoubleValue(1.0);
+         if (_splashHiddenSignal->getBoolValue()) {

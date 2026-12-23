@@ -139,6 +139,24 @@ index 39b4863..63118e9 100644
  #include <OpenGL/gl3.h>
  #elif defined(VG_API_WINDOWS)
  #include <GL/glcorearb.h>
+diff --git a/simgear/canvas/ShaderVG/src/shPaint.c b/simgear/canvas/ShaderVG/src/shPaint.c
+index fdf3290..6266faa 100644
+--- a/simgear/canvas/ShaderVG/src/shPaint.c
++++ b/simgear/canvas/ShaderVG/src/shPaint.c
+@@ -56,8 +56,13 @@ void SHPaint_ctor(SHPaint* p)
+     glGenTextures(1, &p->texture);
+     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+     glBindTexture(GL_TEXTURE_2D, p->texture);
++#if defined(__EMSCRIPTEN__)
++    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, SH_GRADIENT_TEX_WIDTH, SH_GRADIENT_TEX_HEIGHT, 0,
++                 GL_RGBA, GL_FLOAT, NULL);
++#else
+     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, SH_GRADIENT_TEX_WIDTH, SH_GRADIENT_TEX_HEIGHT, 0,
+                  GL_RGBA, GL_FLOAT, NULL);
++#endif
+     GL_CHECK_ERROR;
+ }
+ 
 diff --git a/simgear/canvas/elements/CMakeLists.txt b/simgear/canvas/elements/CMakeLists.txt
 index 8c0301b..f0964ab 100644
 --- a/simgear/canvas/elements/CMakeLists.txt
@@ -244,6 +262,22 @@ index 0d49ec7..401f4ce 100644
  #endif
  
      return false;
+diff --git a/simgear/scene/viewer/CompositorPass.cxx b/simgear/scene/viewer/CompositorPass.cxx
+index 1289e91..d918cf3 100644
+--- a/simgear/scene/viewer/CompositorPass.cxx
++++ b/simgear/scene/viewer/CompositorPass.cxx
+@@ -331,9 +331,11 @@ PassBuilder::build(Compositor *compositor, const SGPropertyNode *root,
+ #endif
+     camera->setImplicitBufferAttachmentMask(implicit_attachments, implicit_attachments);
+ 
++#if !defined(__EMSCRIPTEN__)
+     // Set some global state
+     camera->getOrCreateStateSet()->setMode(GL_TEXTURE_CUBE_MAP_SEAMLESS,
+                                            osg::StateAttribute::ON);
++#endif
+ 
+     PropertyList p_shadow_passes = root->getChildren("use-shadow-pass");
+     for (const auto &p_shadow_pass : p_shadow_passes) {
 diff --git a/simgear/simgear_config_cmake.h.in b/simgear/simgear_config_cmake.h.in
 index d930b7b..aa3b5de 100644
 --- a/simgear/simgear_config_cmake.h.in
@@ -254,6 +288,18 @@ index d930b7b..aa3b5de 100644
  #cmakedefine SG_PANGO_WITH_WRAP_NONE
 +
 +#cmakedefine SG_HAVE_PANGO
+diff --git a/simgear/structure/subsystem_mgr.cxx b/simgear/structure/subsystem_mgr.cxx
+index 5ec9aee..2f54c75 100644
+--- a/simgear/structure/subsystem_mgr.cxx
++++ b/simgear/structure/subsystem_mgr.cxx
+@@ -285,6 +285,7 @@ SGSubsystemGroup::incrementalInit()
+     st.stamp();
+     InitStatus memberStatus;
+ 
++    SG_LOG(SG_GENERAL, SG_INFO, "[sg-subinit] " << m->subsystem->subsystemId());
+     try {
+         memberStatus = m->subsystem->incrementalInit();
+     } catch (std::exception& e) {
 diff --git a/simgear/threads/SGThread.cxx b/simgear/threads/SGThread.cxx
 index be843be..88d93c0 100644
 --- a/simgear/threads/SGThread.cxx

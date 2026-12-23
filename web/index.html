@@ -98,9 +98,11 @@
     badgeCOI.className = coi ? 'ok' : 'err';
     appendLog('env', `crossOriginIsolated=${window.crossOriginIsolated} SharedArrayBuffer=${typeof SharedArrayBuffer}`);
 
-    // Check WebGL2 capability
+    // Check WebGL2 capability on an offscreen probe canvas so #canvas keeps
+    // GraphicsWindowEmscripten's attributes (including preserveDrawingBuffer).
     const canvas = document.getElementById('canvas');
-    const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, stencil: true });
+    const probeCanvas = document.createElement('canvas');
+    const gl = probeCanvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, stencil: true });
     badgeGL.textContent = gl ? 'WebGL2: OK' : 'WebGL2: unavailable';
     badgeGL.className = gl ? 'ok' : 'warn';
     if (gl) {
@@ -118,7 +120,41 @@
       'version',
       'defaults.xml',
       'options.xml',
-      'Aircraft/ufo/ufo-set.xml'
+      'Compositor/default.xml',
+      'Compositor/gui.xml',
+      'Effects/schemes.xml',
+      'Materials/default/materials.xml',
+      'Translations/locale.xml',
+      'Translations/default/sys.xml',
+      'Translations/default/core.xml',
+      'Translations/default/menu.xml',
+      'Airports/apt.dat.gz',
+      'Navaids/nav.dat.gz',
+      'Navaids/fix.dat.gz',
+      'Navaids/awy.dat.gz',
+      'Navaids/carrier_nav.dat.gz',
+      'Navaids/TACAN_freq.dat.gz',
+      'Timezone/timezone16.bin',
+      'Timezone/America/Los_Angeles',
+      'Environment/environment.xml',
+      'Environment/cloudlayers.xml',
+      'Environment/volcanoes.xml',
+      'AI/Aircraft/performancedb.xml',
+      'Aircraft/ufo/ufo-set.xml',
+      'Shaders/Canvas/image.vert',
+      'Shaders/Canvas/image.frag',
+      'Shaders/WebGL2/skydome.vert',
+      'Shaders/WebGL2/skydome.frag',
+      'Shaders/WebGL2/basic.vert',
+      'Shaders/WebGL2/basic.frag',
+      'Shaders/WebGL2/oursun.frag',
+      'Effects/skydome.eff',
+      'Effects/oursun.eff',
+      'Effects/moon.eff',
+      'Effects/stars.eff',
+      'Effects/galaxy.eff',
+      'Shaders/ShaderVG/pipeline.vert',
+      'Shaders/ShaderVG/pipeline.frag'
     ];
 
     window.Module = {
@@ -152,9 +188,12 @@
         () => {
           Module.addRunDependency('fgdata-preload');
           const FS = Module.FS;
-          try { FS.mkdirTree('/fgdata/Nasal'); } catch (_) {}
-          try { FS.mkdirTree('/fgdata/Aircraft/ufo'); } catch (_) {}
-          try { FS.mkdirTree('/fgdata/Translations/default'); } catch (_) {}
+          for (const d of ['/fgdata/Nasal', '/fgdata/Aircraft/ufo', '/fgdata/Translations/default',
+                           '/fgdata/Compositor', '/fgdata/Materials/default', '/fgdata/Effects',
+                           '/fgdata/Shaders', '/fgdata/Fonts', '/fgdata/Textures', '/fgdata/Scenery',
+                           '/fgdata/Airports', '/fgdata/Navaids']) {
+            try { FS.mkdirTree(d); } catch (_) {}
+          }
           try {
             FS.mkdirTree('/fgdata_persist');
             FS.mount(Module.IDBFS, {}, '/fgdata_persist');
@@ -166,6 +205,8 @@
               const resp = await fetch(`/fgdata/${rel}`);
               if (!resp.ok) throw new Error(`HTTP ${resp.status} for /fgdata/${rel}`);
               const data = new Uint8Array(await resp.arrayBuffer());
+              const parent = `/fgdata/${rel}`.replace(/\/[^/]+$/, '');
+              try { FS.mkdirTree(parent); } catch (_) {}
               FS.writeFile(`/fgdata/${rel}`, data);
               appendLog('vfs', `mounted /fgdata/${rel} (${data.byteLength} bytes)`);
             })

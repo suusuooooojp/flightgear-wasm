@@ -1,0 +1,269 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index a2de797..9d4f8d5 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -461,7 +461,11 @@ include(CheckCXXFeatures)
+ 
+ add_definitions(-DHAVE_CONFIG_H)
+ 
+-find_package(Pango REQUIRED)
++option(ENABLE_PANGO "Enable Pango rich-text support in Canvas" ON)
++if(ENABLE_PANGO)
++  find_package(Pango REQUIRED)
++  set(SG_HAVE_PANGO 1)
++endif()
+ 
+ # configure a header file to pass some of the CMake settings
+ # to the source code
+diff --git a/simgear/CMakeLists.txt b/simgear/CMakeLists.txt
+index f72608a..9a3f02b 100644
+--- a/simgear/CMakeLists.txt
++++ b/simgear/CMakeLists.txt
+@@ -209,10 +209,15 @@ if(NOT SIMGEAR_HEADLESS)
+         target_include_directories(SimGearScene PRIVATE ${OPENAL_INCLUDE_DIR} )
+     endif()
+ 
+-    if (SG_HARFBUZZ_WITH_STYLE)
+-      target_link_libraries(SimGearScene PUBLIC Pango::Pango)
++    if (ENABLE_PANGO)
++      if (SG_HARFBUZZ_WITH_STYLE)
++        target_link_libraries(SimGearScene PUBLIC Pango::Pango)
++      else ()
++        find_package(Freetype REQUIRED)
++        target_link_libraries(SimGearScene PUBLIC Freetype::Freetype Pango::Pango)
++      endif()
+     else ()
+       find_package(Freetype REQUIRED)
+-      target_link_libraries(SimGearScene PUBLIC Freetype::Freetype Pango::Pango)
++      target_link_libraries(SimGearScene PUBLIC Freetype::Freetype)
+     endif()
+ endif()
+diff --git a/simgear/canvas/CanvasFontMetrics.cxx b/simgear/canvas/CanvasFontMetrics.cxx
+index 7e075b5..95c9038 100644
+--- a/simgear/canvas/CanvasFontMetrics.cxx
++++ b/simgear/canvas/CanvasFontMetrics.cxx
+@@ -1,3 +1,5 @@
++#include <simgear/simgear_config.h>
++#ifdef SG_HAVE_PANGO
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ // SPDX-FileCopyrightText: 2026 James Turner
+ 
+@@ -171,3 +173,38 @@ int FontMetrics::horizontalAdvance(const std::string& text)
+ }
+ 
+ } // namespace simgear::canvas
++
++#else
++#include "CanvasFontMetrics.hxx"
++namespace simgear::canvas {
++struct FontMetrics::Private {
++    std::string fontDescription;
++    std::string text;
++    Extents extents;
++    int ascent = 11;
++    int descent = 3;
++    int lineHeight = 14;
++};
++FontMetrics::FontMetrics(const std::string& fontDescription) : d(new Private) { d->fontDescription = fontDescription; }
++FontMetrics::~FontMetrics() = default;
++void FontMetrics::setFontDescription(const std::string& fontDescription) { d->fontDescription = fontDescription; }
++const std::string& FontMetrics::fontDescription() const { return d->fontDescription; }
++int FontMetrics::ascent() const { return d->ascent; }
++int FontMetrics::descent() const { return d->descent; }
++int FontMetrics::lineHeight() const { return d->lineHeight; }
++void FontMetrics::setText(const std::string& text) {
++    d->text = text;
++    d->extents.width = static_cast<int>(text.size() * 8);
++    d->extents.height = d->lineHeight;
++    d->extents.baseline = d->ascent;
++    d->extents.inkWidth = d->extents.width;
++    d->extents.inkHeight = d->extents.height;
++}
++const std::string& FontMetrics::text() const { return d->text; }
++int FontMetrics::width() { return d->extents.width; }
++int FontMetrics::height() { return d->extents.height; }
++int FontMetrics::baseline() { return d->extents.baseline; }
++int FontMetrics::horizontalAdvance(const std::string& text) { return static_cast<int>(text.size() * 8); }
++const FontMetrics::Extents& FontMetrics::extents() { return d->extents; }
++} // namespace simgear::canvas
++#endif
+diff --git a/simgear/canvas/ShaderVG/src/shConfig.h b/simgear/canvas/ShaderVG/src/shConfig.h
+index 719bba0..2ee8552 100644
+--- a/simgear/canvas/ShaderVG/src/shConfig.h
++++ b/simgear/canvas/ShaderVG/src/shConfig.h
+@@ -35,6 +35,11 @@
+ // FreeBSD
+ #define VG_API_OPENBSD
+ 
++#elif defined(__EMSCRIPTEN__)
++
++// Emscripten (WebGL2 / GLES3)
++#define VG_API_EMSCRIPTEN
++
+ #else
+ 
+ // Unsupported system
+diff --git a/simgear/canvas/ShaderVG/src/shExtensions.h b/simgear/canvas/ShaderVG/src/shExtensions.h
+index 39b4863..63118e9 100644
+--- a/simgear/canvas/ShaderVG/src/shExtensions.h
++++ b/simgear/canvas/ShaderVG/src/shExtensions.h
+@@ -5,7 +5,30 @@
+ 
+ #include "shConfig.h"
+ 
+-#if defined(VG_API_MACOSX)
++#if defined(VG_API_EMSCRIPTEN)
++#include <GLES3/gl3.h>
++#ifndef GL_CLAMP_TO_BORDER
++#define GL_CLAMP_TO_BORDER GL_CLAMP_TO_EDGE
++#endif
++#ifndef GL_TEXTURE_BORDER_COLOR
++#define GL_TEXTURE_BORDER_COLOR 0x1004
++#endif
++#ifndef GL_BGRA
++#define GL_BGRA 0x80E1
++#endif
++#ifndef GL_UNSIGNED_INT_8_8_8_8
++#define GL_UNSIGNED_INT_8_8_8_8 0x8035
++#endif
++#ifndef GL_UNSIGNED_INT_8_8_8_8_REV
++#define GL_UNSIGNED_INT_8_8_8_8_REV 0x8367
++#endif
++#ifndef GL_UNSIGNED_SHORT_1_5_5_5_REV
++#define GL_UNSIGNED_SHORT_1_5_5_5_REV 0x8366
++#endif
++#ifndef GL_UNSIGNED_SHORT_4_4_4_4_REV
++#define GL_UNSIGNED_SHORT_4_4_4_4_REV 0x8365
++#endif
++#elif defined(VG_API_MACOSX)
+ #include <OpenGL/gl3.h>
+ #elif defined(VG_API_WINDOWS)
+ #include <GL/glcorearb.h>
+diff --git a/simgear/canvas/elements/CMakeLists.txt b/simgear/canvas/elements/CMakeLists.txt
+index 8c0301b..f0964ab 100644
+--- a/simgear/canvas/elements/CMakeLists.txt
++++ b/simgear/canvas/elements/CMakeLists.txt
+@@ -11,17 +11,21 @@ set(HEADERS
+   CanvasText.hxx
+ )
+ 
+-add_subdirectory(pango)
++if(ENABLE_PANGO)
++  add_subdirectory(pango)
++endif()
+ 
+ if (TARGET SimGearScene)
++    if(ENABLE_PANGO)
++        target_sources(SimGearScene PRIVATE CanvasRichText.cxx)
++    endif()
+     target_sources(SimGearScene PRIVATE
+         CanvasElement.cxx
+         CanvasGroup.cxx
+         CanvasImage.cxx
+         CanvasMap.cxx
+         CanvasPath.cxx
+-        CanvasRichText.cxx
+-        CanvasText.cxx
++                CanvasText.cxx
+         ${HEADERS})
+     install(FILES ${HEADERS} DESTINATION include/simgear/canvas/elements)
+ endif()
+diff --git a/simgear/canvas/elements/CanvasGroup.cxx b/simgear/canvas/elements/CanvasGroup.cxx
+index 4a9fcbf..78effd9 100644
+--- a/simgear/canvas/elements/CanvasGroup.cxx
++++ b/simgear/canvas/elements/CanvasGroup.cxx
+@@ -12,7 +12,9 @@
+ #include "CanvasImage.hxx"
+ #include "CanvasMap.hxx"
+ #include "CanvasPath.hxx"
++#ifdef SG_HAVE_PANGO
+ #include "CanvasRichText.hxx"
++#endif
+ #include "CanvasText.hxx"
+ #include "simgear/canvas/canvas_fwd.hxx"
+ 
+@@ -55,7 +57,9 @@ namespace canvas
+     add<Image>(_child_factories);
+     add<Map  >(_child_factories);
+     add<Path >(_child_factories);
++    #ifdef SG_HAVE_PANGO
+     add<RichText>(_child_factories);
++#endif
+     add<Text >(_child_factories);
+   }
+ 
+diff --git a/simgear/debug/LogEntry.cxx b/simgear/debug/LogEntry.cxx
+index 6934083..5632249 100644
+--- a/simgear/debug/LogEntry.cxx
++++ b/simgear/debug/LogEntry.cxx
+@@ -1,3 +1,4 @@
++#include <cstdlib>
+ // SPDX-License-Identifier: LGPL-2.1-or-later
+ // SPDX-FileCopyrightText: 2020 James Turner
+ 
+diff --git a/simgear/misc/strutils.cxx b/simgear/misc/strutils.cxx
+index 5ec4911..2d631c0 100644
+--- a/simgear/misc/strutils.cxx
++++ b/simgear/misc/strutils.cxx
+@@ -1,3 +1,4 @@
++#include <iterator>
+ // SPDX-FileCopyrightText: 1998 Bernie Bright <bbright@bigpond.net.au>
+ // SPDX-License-Identifier: LGPL-2.1-or-later
+ 
+@@ -1368,9 +1369,9 @@ std::string error_string(int errnum)
+   errno_t retcode;
+   // Always makes the string in 'buf' null-terminated
+   retcode = strerror_s(buf, sizeof(buf), errnum);
+-#elif defined(_GNU_SOURCE)
++#elif defined(_GNU_SOURCE) && !defined(__EMSCRIPTEN__)
+   return std::string(strerror_r(errnum, buf, sizeof(buf)));
+-#elif (_POSIX_C_SOURCE >= 200112L) || defined(SG_MAC) || defined(__FreeBSD__) || defined(__OpenBSD__)
++#elif (_POSIX_C_SOURCE >= 200112L) || defined(SG_MAC) || defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__EMSCRIPTEN__)
+   int retcode;
+   // POSIX.1-2001 and POSIX.1-2008
+   retcode = strerror_r(errnum, buf, sizeof(buf));
+diff --git a/simgear/scene/util/SGImageUtils.cxx b/simgear/scene/util/SGImageUtils.cxx
+index 0d49ec7..401f4ce 100644
+--- a/simgear/scene/util/SGImageUtils.cxx
++++ b/simgear/scene/util/SGImageUtils.cxx
+@@ -1076,7 +1076,7 @@ ImageUtils::computeTextureCompressionMode(const osg::Image*                 imag
+     }
+ 
+ #else // OSG_GLES2_AVAILABLE
+-
++#if 0
+     if (caps.supportsTextureCompression(osg::Texture::USE_PVRTC_4BPP_COMPRESSION))
+     {
+         out_mode = osg::Texture::USE_PVRTC_4BPP_COMPRESSION;
+@@ -1092,7 +1092,7 @@ ImageUtils::computeTextureCompressionMode(const osg::Image*                 imag
+         out_mode = osg::Texture::USE_ETC_COMPRESSION;
+         return true;
+     }
+-
++#endif
+ #endif
+ 
+     return false;
+diff --git a/simgear/simgear_config_cmake.h.in b/simgear/simgear_config_cmake.h.in
+index d930b7b..aa3b5de 100644
+--- a/simgear/simgear_config_cmake.h.in
++++ b/simgear/simgear_config_cmake.h.in
+@@ -38,3 +38,5 @@
+ 
+ #cmakedefine SG_HARFBUZZ_WITH_STYLE
+ #cmakedefine SG_PANGO_WITH_WRAP_NONE
++
++#cmakedefine SG_HAVE_PANGO
+diff --git a/simgear/threads/SGThread.cxx b/simgear/threads/SGThread.cxx
+index be843be..88d93c0 100644
+--- a/simgear/threads/SGThread.cxx
++++ b/simgear/threads/SGThread.cxx
+@@ -108,7 +108,7 @@ void *SGThread::start_routine(void* data)
+         }
+ #elif defined(__APPLE__)
+         pthread_setname_np(thread->_name.c_str());
+-#else
++#elif !defined(__EMSCRIPTEN__)
+         // Linux: thread name max is 15 chars + NUL.
+         std::string truncated = thread->_name.substr(0, 15);
+         pthread_setname_np(pthread_self(), truncated.c_str());

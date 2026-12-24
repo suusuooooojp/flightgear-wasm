@@ -38,14 +38,24 @@
     .viewport-stack {
       position: relative;
       width: 100%;
-      max-width: 960px;
-      height: 480px;
+      height: clamp(480px, calc(100vh - 220px), 860px);
       margin-bottom: 12px;
+      background: #000;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    .viewport-stack:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
     }
     canvas {
       width: 100%;
-      max-width: 960px;
-      height: 480px;
+      height: 100%;
       background: #000;
       border: 1px solid #30363d;
       border-radius: 6px;
@@ -58,6 +68,8 @@
     #canvas-wgpu {
       position: absolute;
       inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       display: none;
     }

@@ -32,13 +32,13 @@
 
   const PRESETS = {
     natural: {
-      // Calibrated to match upstream FlightGear 2024.2.0 daylight look:
-      // crisp blue sky, zero vignette, zero grey haze, clean FXAA+CAS edges.
-      bloomThreshold: 0.92, bloomKnee: 0.12, bloomIntensity: 0.20, bloomStrength: 0.08,
-      scatterSunX: 0.5, scatterSunY: 0.30, scatterDensity: 0.35, scatterWeight: 0.03,
-      scatterDecay: 0.88, scatterExposure: 0.25, scatterStrength: 0.0,
-      sharpness: 0.22, edgeThreshold: 0.125, subpixQuality: 0.78,
-      exposureBias: 0.0, vignetteStrength: 0.0, saturation: 1.02, warmth: 0.0,
+      // Calibrated directly against real upstream FlightGear 2024.1.8 noon capture:
+      // meanLuma~134, saturation~16-24%, 0% clipped white, zero vignette, crisp edges.
+      bloomThreshold: 0.94, bloomKnee: 0.10, bloomIntensity: 0.14, bloomStrength: 0.04,
+      scatterSunX: 0.5, scatterSunY: 0.30, scatterDensity: 0.30, scatterWeight: 0.02,
+      scatterDecay: 0.88, scatterExposure: 0.20, scatterStrength: 0.0,
+      sharpness: 0.42, edgeThreshold: 0.10, subpixQuality: 0.82,
+      exposureBias: -0.20, vignetteStrength: 0.0, saturation: 0.56, warmth: 0.06,
       ditherStrength: 1.0 / 255.0,
     },
     crisp: {

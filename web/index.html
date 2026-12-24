@@ -251,6 +251,18 @@
       pointer-events: none;
     }
     #fg-toast.show { display: block; }
+    #fg-hud, #fg-cockpit {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      pointer-events: none;
+      display: none;
+      z-index: 15;
+    }
+    #fg-cockpit { z-index: 14; }
+    #fg-hud.open, #fg-cockpit.open { display: block; }
     pre#log {
       background: #010409;
       border: 1px solid #30363d;
@@ -278,6 +290,8 @@
   <div class="viewport-stack" tabindex="0">
     <canvas id="canvas" width="960" height="480" oncontextmenu="event.preventDefault()"></canvas>
     <canvas id="canvas-wgpu" width="960" height="480"></canvas>
+    <canvas id="fg-cockpit" width="960" height="480"></canvas>
+    <canvas id="fg-hud" width="960" height="480"></canvas>
     <nav id="fg-menubar" aria-label="FlightGear Menu Bar"></nav>
     <div id="fg-dialog" role="dialog" aria-hidden="true"></div>
     <div id="fg-toast" role="status"></div>
@@ -706,6 +720,46 @@
         'Textures/Terrain/water-inland.png',
         'Textures/Terrain/water-lake.png',
         'Textures/Terrain/water.png',
+        'Huds/Instruments/compass.xml',
+        'Huds/Instruments/ladder.xml',
+        'Huds/Instruments/runway.xml',
+        'Huds/Instruments/turn-bank-indicator.xml',
+        'Huds/NTPS.xml',
+        'Huds/Sets/autopilot.xml',
+        'Huds/Sets/controls.xml',
+        'Huds/Sets/coordinates.xml',
+        'Huds/Sets/gps.xml',
+        'Huds/Sets/parameters.xml',
+        'Huds/default.xml',
+        'Materials/regions/california.xml',
+        'Textures/Runway/pa_0l.png',
+        'Textures/Runway/pa_0r.png',
+        'Textures/Runway/pa_1l.png',
+        'Textures/Runway/pa_1r.png',
+        'Textures/Runway/pa_2l.png',
+        'Textures/Runway/pa_2r.png',
+        'Textures/Runway/pa_centerline.png',
+        'Textures/Runway/pa_dspl_thresh.png',
+        'Textures/Runway/pa_shoulder.png',
+        'Textures/Runway/pa_stopway.png',
+        'Textures/Runway/pa_taxiway.png',
+        'Textures/Runway/pa_tiedown.png',
+        'Textures/Runway/pc_centerline.png',
+        'Textures/Runway/pc_taxiway.png',
+        'Textures/Runway/pc_tiedown.png',
+        'Textures/Terrain/airport.png',
+        'Textures/Terrain/california-grass.png',
+        'Textures/Terrain/california-town.png',
+        'Textures/Terrain/city1.png',
+        'Textures/Terrain/city2.png',
+        'Textures/Terrain/cropgrass1.png',
+        'Textures/Terrain/deciduous1.png',
+        'Textures/Terrain/forest1a.png',
+        'Textures/Terrain/grass_green_hires.png',
+        'Textures/Terrain/marsh2.png',
+        'Textures/Terrain/marsh3.png',
+        'Textures/Terrain/mixedcrop1.png',
+        'Textures/Terrain/rock.png',
         'Timezone/America/Los_Angeles',
         'Timezone/timezone16.bin',
         'Translations/default/core.xml',
@@ -828,7 +882,7 @@
           const FS = Module.FS;
           for (const d of ['/fgdata/Nasal', '/fgdata/Aircraft/ufo', '/fgdata/Translations/default',
                            '/fgdata/Compositor', '/fgdata/Materials/default', '/fgdata/Effects',
-                           '/fgdata/Shaders', '/fgdata/Fonts', '/fgdata/Textures', '/fgdata/Scenery',
+                           '/fgdata/Shaders', '/fgdata/Fonts', '/fgdata/Textures', '/fgdata/Textures/Runway', '/fgdata/Textures/Terrain', '/fgdata/Huds/Instruments', '/fgdata/Huds/Sets', '/fgdata/Materials/regions', '/fgdata/Scenery',
                            '/fgdata/Airports', '/fgdata/Navaids']) {
             try { FS.mkdirTree(d); } catch (_) {}
           }
@@ -1473,6 +1527,333 @@
         window.__fgMenuBar = { ready: false, error: String(err) };
         appendLog('menubar', `failed to load /fgdata/gui/menubar.xml: ${err}`);
       }
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const hudC = document.getElementById('fg-hud');
+      const cpC = document.getElementById('fg-cockpit');
+      if (!hudC || !cpC) return;
+      const hCtx = hudC.getContext('2d');
+      const cCtx = cpC.getContext('2d');
+      let hudMode = 0; // 0=off, 1=green HUD, 2=bright green HUD
+      let cockpitOn = false;
+
+      function getProp(path) {
+        const m = typeof Module !== 'undefined' ? Module : null;
+        if (!m || typeof m.ccall !== 'function') return 0;
+        try { return Number(m.ccall('fg_wasm_get_prop_double', 'number', ['string'], [path])) || 0; }
+        catch (_) { return 0; }
+      }
+
+      function readFlight() {
+        return {
+          lat: getProp('/position/latitude-deg'),
+          lon: getProp('/position/longitude-deg'),
+          alt: getProp('/position/altitude-ft'),
+          agl: getProp('/position/altitude-agl-ft'),
+          ias: getProp('/velocities/airspeed-kt'),
+          gs: getProp('/velocities/groundspeed-kt'),
+          vs: getProp('/velocities/vertical-speed-fps') * 60.0,
+          hdg: ((getProp('/orientation/heading-deg') % 360) + 360) % 360,
+          pitch: getProp('/orientation/pitch-deg'),
+          roll: getProp('/orientation/roll-deg'),
+          thr: getProp('/controls/engines/engine[0]/throttle'),
+        };
+      }
+
+      function drawHUD(f) {
+        const w = hudC.width, h = hudC.height;
+        hCtx.clearRect(0, 0, w, h);
+        hCtx.save();
+        if (cockpitOn) {
+          hCtx.beginPath();
+          hCtx.rect(0, 0, w, h - 193);
+          hCtx.clip();
+        }
+        const col = hudMode === 2 ? '#55ff66' : 'rgba(60, 235, 90, 0.92)';
+        hCtx.strokeStyle = col;
+        hCtx.fillStyle = col;
+        hCtx.lineWidth = 1.6;
+        hCtx.font = 'bold 12px ui-monospace, monospace';
+
+        const cx = w / 2, cy = h / 2;
+
+        // Top-left coordinates (Huds/Sets/coordinates.xml)
+        hCtx.textAlign = 'left';
+        hCtx.fillText(`LAT ${f.lat.toFixed(4)}°  LON ${f.lon.toFixed(4)}°`, 18, 48);
+        hCtx.fillText(`GS ${f.gs.toFixed(0)} kt  THR ${(f.thr * 100).toFixed(0)}%`, 18, 66);
+
+        // Top-center Heading Compass Tape (Huds/Instruments/compass.xml)
+        hCtx.textAlign = 'center';
+        const tapeW = 280, tapeY = 54;
+        hCtx.beginPath();
+        hCtx.moveTo(cx - tapeW / 2, tapeY);
+        hCtx.lineTo(cx + tapeW / 2, tapeY);
+        hCtx.stroke();
+        const pxPerDeg = 3.2;
+        for (let d = Math.floor(f.hdg - 45); d <= Math.ceil(f.hdg + 45); d++) {
+          if (d % 5 !== 0) continue;
+          const x = cx + (d - f.hdg) * pxPerDeg;
+          if (x < cx - tapeW / 2 || x > cx + tapeW / 2) continue;
+          const norm = ((d % 360) + 360) % 360;
+          const big = norm % 10 === 0;
+          hCtx.beginPath();
+          hCtx.moveTo(x, tapeY);
+          hCtx.lineTo(x, tapeY - (big ? 10 : 5));
+          hCtx.stroke();
+          if (big) hCtx.fillText(String(norm).padStart(3, '0'), x, tapeY - 13);
+        }
+        // Current heading caret
+        hCtx.beginPath();
+        hCtx.moveTo(cx, tapeY + 2);
+        hCtx.lineTo(cx - 6, tapeY + 10);
+        hCtx.lineTo(cx + 6, tapeY + 10);
+        hCtx.closePath();
+        hCtx.fill();
+        hCtx.fillText(`${Math.round(f.hdg).toString().padStart(3, '0')}°`, cx, tapeY + 23);
+
+        // Center Pitch Ladder (Huds/Instruments/ladder.xml)
+        hCtx.save();
+        hCtx.translate(cx, cy);
+        hCtx.rotate((-f.roll * Math.PI) / 180);
+        const ppd = 4.2;
+        for (let p = -60; p <= 60; p += 5) {
+          if (p === 0) {
+            hCtx.beginPath();
+            hCtx.moveTo(-110, p * ppd + f.pitch * ppd);
+            hCtx.lineTo(-28, p * ppd + f.pitch * ppd);
+            hCtx.moveTo(28, p * ppd + f.pitch * ppd);
+            hCtx.lineTo(110, p * ppd + f.pitch * ppd);
+            hCtx.stroke();
+            continue;
+          }
+          const y = (f.pitch - p) * ppd;
+          if (y < -125 || y > 125) continue;
+          hCtx.setLineDash(p < 0 ? [5, 4] : []);
+          hCtx.beginPath();
+          hCtx.moveTo(-56, y); hCtx.lineTo(-22, y);
+          hCtx.moveTo(22, y); hCtx.lineTo(56, y);
+          hCtx.stroke();
+          hCtx.setLineDash([]);
+          hCtx.beginPath();
+          const tick = p > 0 ? 6 : -6;
+          hCtx.moveTo(-56, y); hCtx.lineTo(-56, y + tick);
+          hCtx.moveTo(56, y); hCtx.lineTo(56, y + tick);
+          hCtx.stroke();
+          hCtx.textAlign = 'right'; hCtx.fillText(String(p), -60, y + 4);
+          hCtx.textAlign = 'left'; hCtx.fillText(String(p), 60, y + 4);
+        }
+        hCtx.restore();
+
+        // Fixed aircraft waterline symbol
+        hCtx.beginPath();
+        hCtx.moveTo(cx - 22, cy); hCtx.lineTo(cx - 8, cy);
+        hCtx.lineTo(cx - 4, cy + 6); hCtx.lineTo(cx, cy);
+        hCtx.lineTo(cx + 4, cy + 6); hCtx.lineTo(cx + 8, cy);
+        hCtx.lineTo(cx + 22, cy);
+        hCtx.stroke();
+
+        // Left Airspeed Tape
+        const lx = cx - 235;
+        hCtx.textAlign = 'right';
+        hCtx.strokeRect(lx - 66, cy - 12, 62, 24);
+        hCtx.fillText(`${Math.round(f.ias)}`, lx - 10, cy + 4);
+        hCtx.fillText('KIAS', lx - 10, cy - 20);
+
+        // Right Altitude Tape + AGL
+        const rx = cx + 235;
+        hCtx.textAlign = 'left';
+        hCtx.strokeRect(rx + 4, cy - 12, 78, 24);
+        hCtx.fillText(`${Math.round(f.alt)}`, rx + 10, cy + 4);
+        hCtx.fillText('ALT FT', rx + 10, cy - 20);
+        hCtx.fillText(`AGL ${Math.round(f.agl)} ft`, rx + 10, cy + 32);
+        hCtx.fillText(`VS ${f.vs >= 0 ? '+' : ''}${Math.round(f.vs)}`, rx + 10, cy + 48);
+
+        // Bottom Turn-Bank Indicator & Throttle bar
+        const by = h - 42;
+        hCtx.beginPath();
+        hCtx.arc(cx, by - 14, 34, Math.PI * 0.2, Math.PI * 0.8);
+        hCtx.stroke();
+        const bankX = cx + Math.max(-28, Math.min(28, f.roll * 0.8));
+        hCtx.beginPath();
+        hCtx.arc(bankX, by + 20, 4, 0, Math.PI * 2);
+        hCtx.fill();
+
+        const tx = 28, ty = h - 38, tw = 14, th = 95;
+        hCtx.strokeRect(tx, ty - th, tw, th);
+        const fh = th * Math.max(0, Math.min(1, f.thr));
+        hCtx.fillRect(tx + 2, ty - fh + 2, tw - 4, Math.max(0, fh - 4));
+        hCtx.textAlign = 'left';
+        hCtx.fillText('THR', tx - 4, ty + 14);
+        hCtx.restore();
+      }
+
+      function drawDial(x, y, r, label, drawFn) {
+        cCtx.save();
+        cCtx.translate(x, y);
+        cCtx.beginPath();
+        cCtx.arc(0, 0, r, 0, Math.PI * 2);
+        cCtx.fillStyle = '#14171c';
+        cCtx.fill();
+        cCtx.lineWidth = 3;
+        cCtx.strokeStyle = '#3b424c';
+        cCtx.stroke();
+        drawFn(r);
+        cCtx.fillStyle = '#aeb6c2';
+        cCtx.font = 'bold 9px sans-serif';
+        cCtx.textAlign = 'center';
+        cCtx.fillText(label, 0, r - 12);
+        cCtx.restore();
+      }
+
+      function drawCockpit(f) {
+        const w = cpC.width, h = cpC.height;
+        cCtx.clearRect(0, 0, w, h);
+        const panelTop = h - 188;
+        // c172p dark matte glareshield + panel
+        cCtx.fillStyle = 'rgba(26, 29, 34, 0.94)';
+        cCtx.fillRect(0, panelTop, w, 188);
+        cCtx.fillStyle = '#404650';
+        cCtx.fillRect(0, panelTop - 5, w, 6);
+
+        const r = 40;
+        const row1 = panelTop + 50, row2 = panelTop + 138;
+        const cx = w / 2;
+
+        // 1. Airspeed Indicator (top-left)
+        drawDial(cx - 115, row1, r, 'AIRSPEED', (rad) => {
+          cCtx.strokeStyle = '#e5ebf2'; cCtx.lineWidth = 1.5;
+          for (let k = 0; k <= 160; k += 20) {
+            const a = -Math.PI * 0.75 + (k / 160) * Math.PI * 1.5;
+            cCtx.beginPath(); cCtx.moveTo(Math.cos(a) * (rad - 10), Math.sin(a) * (rad - 10));
+            cCtx.lineTo(Math.cos(a) * (rad - 4), Math.sin(a) * (rad - 4)); cCtx.stroke();
+          }
+          const ang = -Math.PI * 0.75 + (Math.min(160, f.ias) / 160) * Math.PI * 1.5;
+          cCtx.strokeStyle = '#f5f5f5'; cCtx.lineWidth = 2.2;
+          cCtx.beginPath(); cCtx.moveTo(0, 0); cCtx.lineTo(Math.cos(ang) * (rad - 12), Math.sin(ang) * (rad - 12)); cCtx.stroke();
+          cCtx.fillStyle = '#fff'; cCtx.font = 'bold 10px monospace'; cCtx.textAlign = 'center';
+          cCtx.fillText(`${Math.round(f.ias)}kt`, 0, 14);
+        });
+
+        // 2. Attitude Indicator (Artificial Horizon, top-center)
+        drawDial(cx, row1, r, 'ATTITUDE', (rad) => {
+          cCtx.save();
+          cCtx.beginPath(); cCtx.arc(0, 0, rad - 3, 0, Math.PI * 2); cCtx.clip();
+          cCtx.rotate((-f.roll * Math.PI) / 180);
+          const py = Math.max(-28, Math.min(28, f.pitch * 0.9));
+          cCtx.fillStyle = '#2d76b8'; cCtx.fillRect(-rad, -rad * 2 + py, rad * 2, rad * 2);
+          cCtx.fillStyle = '#6b4d32'; cCtx.fillRect(-rad, py, rad * 2, rad * 2);
+          cCtx.strokeStyle = '#fff'; cCtx.lineWidth = 1.5;
+          cCtx.beginPath(); cCtx.moveTo(-rad, py); cCtx.lineTo(rad, py); cCtx.stroke();
+          cCtx.restore();
+          cCtx.strokeStyle = '#f5c242'; cCtx.lineWidth = 2.2;
+          cCtx.beginPath(); cCtx.moveTo(-16, 0); cCtx.lineTo(-4, 0); cCtx.moveTo(4, 0); cCtx.lineTo(16, 0); cCtx.stroke();
+        });
+
+        // 3. Altimeter (top-right)
+        drawDial(cx + 115, row1, r, 'ALT', (rad) => {
+          cCtx.strokeStyle = '#e5ebf2'; cCtx.lineWidth = 1.5;
+          for (let i = 0; i < 10; i++) {
+            const a = -Math.PI / 2 + (i / 10) * Math.PI * 2;
+            cCtx.beginPath(); cCtx.moveTo(Math.cos(a) * (rad - 9), Math.sin(a) * (rad - 9));
+            cCtx.lineTo(Math.cos(a) * (rad - 4), Math.sin(a) * (rad - 4)); cCtx.stroke();
+          }
+          const a100 = -Math.PI / 2 + ((f.alt % 1000) / 1000) * Math.PI * 2;
+          const a1000 = -Math.PI / 2 + ((f.alt % 10000) / 10000) * Math.PI * 2;
+          cCtx.strokeStyle = '#fff'; cCtx.lineWidth = 2;
+          cCtx.beginPath(); cCtx.moveTo(0, 0); cCtx.lineTo(Math.cos(a100) * (rad - 10), Math.sin(a100) * (rad - 10)); cCtx.stroke();
+          cCtx.strokeStyle = '#ffcb6b'; cCtx.lineWidth = 3;
+          cCtx.beginPath(); cCtx.moveTo(0, 0); cCtx.lineTo(Math.cos(a1000) * (rad - 18), Math.sin(a1000) * (rad - 18)); cCtx.stroke();
+          cCtx.fillStyle = '#fff'; cCtx.font = 'bold 9px monospace'; cCtx.textAlign = 'center';
+          cCtx.fillText(`${Math.round(f.alt)}`, 0, 14);
+        });
+
+        // 4. Turn Coordinator (bottom-left)
+        drawDial(cx - 115, row2, r, 'TURN', (rad) => {
+          cCtx.save();
+          cCtx.rotate((Math.max(-35, Math.min(35, f.roll)) * Math.PI) / 180);
+          cCtx.strokeStyle = '#fff'; cCtx.lineWidth = 3;
+          cCtx.beginPath(); cCtx.moveTo(-22, 0); cCtx.lineTo(22, 0); cCtx.stroke();
+          cCtx.beginPath(); cCtx.moveTo(0, 0); cCtx.lineTo(0, -10); cCtx.stroke();
+          cCtx.restore();
+        });
+
+        // 5. Heading Indicator (bottom-center)
+        drawDial(cx, row2, r, 'HDG', (rad) => {
+          cCtx.save();
+          cCtx.rotate((-f.hdg * Math.PI) / 180);
+          cCtx.strokeStyle = '#fff'; cCtx.lineWidth = 1.5;
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            cCtx.beginPath(); cCtx.moveTo(Math.cos(a) * (rad - 10), Math.sin(a) * (rad - 10));
+            cCtx.lineTo(Math.cos(a) * (rad - 4), Math.sin(a) * (rad - 4)); cCtx.stroke();
+          }
+          cCtx.restore();
+          cCtx.fillStyle = '#ff9800'; cCtx.beginPath(); cCtx.moveTo(0, -rad + 6); cCtx.lineTo(-5, -rad + 14); cCtx.lineTo(5, -rad + 14); cCtx.closePath(); cCtx.fill();
+          cCtx.fillStyle = '#fff'; cCtx.font = 'bold 10px monospace'; cCtx.textAlign = 'center';
+          cCtx.fillText(`${Math.round(f.hdg).toString().padStart(3, '0')}°`, 0, 12);
+        });
+
+        // 6. Vertical Speed Indicator (bottom-right)
+        drawDial(cx + 115, row2, r, 'VSI', (rad) => {
+          const vsClamped = Math.max(-2000, Math.min(2000, f.vs));
+          const ang = Math.PI + (vsClamped / 2000) * (Math.PI * 0.72);
+          cCtx.strokeStyle = '#fff'; cCtx.lineWidth = 2;
+          cCtx.beginPath(); cCtx.moveTo(0, 0); cCtx.lineTo(Math.cos(ang) * (rad - 11), Math.sin(ang) * (rad - 11)); cCtx.stroke();
+          cCtx.fillStyle = '#fff'; cCtx.font = 'bold 9px monospace'; cCtx.textAlign = 'center';
+          cCtx.fillText(`${f.vs >= 0 ? '+' : ''}${Math.round(f.vs)}`, 0, 14);
+        });
+
+        // Radio Stack (right side)
+        const rx = cx + 195, ry = panelTop + 22;
+        cCtx.fillStyle = '#0e1114'; cCtx.strokeStyle = '#3b424c'; cCtx.lineWidth = 2;
+        cCtx.fillRect(rx, ry, 175, 120); cCtx.strokeRect(rx, ry, 175, 120);
+        cCtx.fillStyle = '#55ff66'; cCtx.font = 'bold 11px ui-monospace, monospace'; cCtx.textAlign = 'left';
+        cCtx.fillText('COM1  120.500  STBY 121.800', rx + 8, ry + 24);
+        cCtx.fillText('NAV1  115.800  SFO  VOR', rx + 8, ry + 48);
+        cCtx.fillText(`THR   ${(f.thr * 100).toFixed(0).padStart(3, ' ')}%    RPM ${Math.round(700 + f.thr * 2000)}`, rx + 8, ry + 76);
+        cCtx.fillStyle = '#d29922';
+        cCtx.fillText(`LAT ${f.lat.toFixed(3)}  LON ${f.lon.toFixed(3)}`, rx + 8, ry + 102);
+
+        // Toggle hint (left side)
+        cCtx.fillStyle = '#9aa3af'; cCtx.font = '11px ui-monospace, monospace';
+        cCtx.fillText('c172p 6-Pack Cockpit (WebGPU/Canvas)', 20, panelTop + 32);
+        cCtx.fillText('Press [c] to hide | [h] HUD', 20, panelTop + 52);
+        cCtx.fillText('Press [PageUp/Dn] Throttle', 20, panelTop + 72);
+        cCtx.fillText('Press [Arrows] Pitch / Bank', 20, panelTop + 92);
+      }
+
+      function tick() {
+        if (hudMode > 0 || cockpitOn) {
+          const f = readFlight();
+          if (hudMode > 0) drawHUD(f);
+          if (cockpitOn) drawCockpit(f);
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.key === 'h' || e.key === 'H') {
+          hudMode = (hudMode + 1) % 3;
+          hudC.classList.toggle('open', hudMode > 0);
+          appendLog('hud', `HUD mode -> ${hudMode}`);
+        } else if (e.key === 'c' || e.key === 'C') {
+          cockpitOn = !cockpitOn;
+          cpC.classList.toggle('open', cockpitOn);
+          appendLog('cockpit', `c172p 6-pack cockpit -> ${cockpitOn ? 'ON' : 'OFF'}`);
+        }
+      }, true);
+
+      window.__fgHud = {
+        setHud: (m) => { hudMode = Number(m) % 3; hudC.classList.toggle('open', hudMode > 0); },
+        setCockpit: (on) => { cockpitOn = !!on; cpC.classList.toggle('open', cockpitOn); },
+        getState: () => ({ hudMode, cockpitOn }),
+      };
     })();
   </script>
 </body>

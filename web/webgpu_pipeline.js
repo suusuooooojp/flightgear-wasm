@@ -661,9 +661,13 @@
       if (!this._hasActiveWebGLContext()) return;
       if (this.presentMode === 'offscreen' && this._outMapping) return;
 
-      const srcW = this.sourceCanvas.width | 0;
-      const srcH = this.sourceCanvas.height | 0;
-      if (srcW < 2 || srcH < 2) return;
+      const rawW = this.sourceCanvas.width | 0;
+      const rawH = this.sourceCanvas.height | 0;
+      if (rawW < 2 || rawH < 2) return;
+      // OSG renders into the 960x480 area defined by defaults.xml; cropping
+      // avoids copying the unused black margin when Emscripten enlarges the canvas.
+      const srcW = Math.min(rawW, 960);
+      const srcH = Math.min(rawH, 480);
 
       this._resizeTextures(srcW, srcH);
       this._flushUniformParams();

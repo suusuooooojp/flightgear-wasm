@@ -62,14 +62,16 @@
       display: block;
     }
     .viewport-stack canvas {
+      width: 100% !important;
+      height: 100% !important;
       border: 0;
       border-radius: 0;
     }
     #canvas-wgpu {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      width: 100% !important;
+      height: 100% !important;
       pointer-events: none;
       display: none;
     }
@@ -846,7 +848,79 @@
         'keyboard.xml',
         'mice.xml',
         'options.xml',
-        'version'
+        'version',
+        'Scenery/Objects/w130n30/w123n37/942042.stg',
+        'Scenery/Objects/w130n30/w123n37/942043.stg',
+        'Scenery/Objects/w130n30/w123n37/942050.stg',
+        'Scenery/Objects/w130n30/w123n37/942051.stg',
+        'Scenery/Objects/w130n30/w123n37/942058.stg',
+        'Scenery/Objects/w130n30/w123n37/942059.stg',
+        'Scenery/Objects/w130n30/w123n37/KSFO-dom1.ac',
+        'Scenery/Objects/w130n30/w123n37/KSFO_AirTrain_track.ac',
+        'Scenery/Objects/w130n30/w123n37/KSFO_AirTrain_track.png',
+        'Scenery/Objects/w130n30/w123n37/KSFO_DomesticGarage.ac',
+        'Scenery/Objects/w130n30/w123n37/KSFO_GarageA.ac',
+        'Scenery/Objects/w130n30/w123n37/KSFO_InternationalTerminal.ac',
+        'Scenery/Objects/w130n30/w123n37/KSFO_InternationalTerminal_1.png',
+        'Scenery/Objects/w130n30/w123n37/KSFO_Terminal_2.png',
+        'Scenery/Objects/w130n30/w123n37/KSFO_Terminal_3.png',
+        'Scenery/Objects/w130n30/w123n37/KSFO_Terminal_4.png',
+        'Scenery/Objects/w130n30/w123n37/KSFO_Terminal_A.ac',
+        'Scenery/Objects/w130n30/w123n37/KSFO_Terminal_G.ac',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal3_1.ac',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_2.rgb',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_3.rgb',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_3_1.rgb',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_4.rgb',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_C.ac',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_C_1.rgb',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_C_2.rgb',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_C_4.rgb',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_C_5.rgb',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_D.ac',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_D.png',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_D.xml',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_E.ac',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_E_1.png',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_E_2.png',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_E_3.png',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_F.ac',
+        'Scenery/Objects/w130n30/w123n37/KSFO_terminal_F.xml',
+        'Scenery/Objects/w130n30/w123n37/M_11981362.rgb',
+        'Scenery/Objects/w130n30/w123n37/jetway.rgb',
+        'Aircraft/c172p/Models/c172-common.ac',
+        'Aircraft/c172p/Models/c172p.xml',
+        'Aircraft/c172p/Models/fuel-selector.png',
+        'Aircraft/c172p/Models/fuselage.png',
+        'Aircraft/c172p/Models/glass-alpha.png',
+        'Aircraft/c172p/Models/interior.png',
+        'Aircraft/c172p/Models/lights.png',
+        'Aircraft/c172p/Models/panel.png',
+        'Aircraft/c172p/Models/panel_parts.png',
+        'Aircraft/c172p/Models/prop.png',
+        'Aircraft/c172p/Models/tail.png',
+        'Aircraft/c172p/Models/wing.png',
+        'Models/Airport/EDXW_lamp_10m.ac',
+        'Models/Airport/EDXW_lamp_10m.png',
+        'Models/Airport/EDXW_lamp_10m.xml',
+        'Models/Airport/KSFO_light.ac',
+        'Models/Airport/KSFO_light.png',
+        'Models/Airport/KSFO_light.xml',
+        'Models/Airport/LFPO001.png',
+        'Models/Airport/LamppostGeneric_18m.ac',
+        'Models/Airport/LamppostGeneric_18m.xml',
+        'Models/Airport/apt-light-ba.ac',
+        'Models/Airport/apt-light.xml',
+        'Models/Airport/chessboard.png',
+        'Models/Airport/hangar2.png',
+        'Models/Airport/ils.ac',
+        'Models/Airport/marker.ac',
+        'Models/Airport/marker.png',
+        'Models/Airport/marker1.png',
+        'Models/Airport/papi4.ac',
+        'Models/Airport/papi4.png',
+        'Models/Airport/thangar.ac',
+        'Models/Airport/thangar.png'
     ];
 
     window.Module = {
@@ -883,7 +957,7 @@
           for (const d of ['/fgdata/Nasal', '/fgdata/Aircraft/ufo', '/fgdata/Translations/default',
                            '/fgdata/Compositor', '/fgdata/Materials/default', '/fgdata/Effects',
                            '/fgdata/Shaders', '/fgdata/Fonts', '/fgdata/Textures', '/fgdata/Textures/Runway', '/fgdata/Textures/Terrain', '/fgdata/Huds/Instruments', '/fgdata/Huds/Sets', '/fgdata/Materials/regions', '/fgdata/Scenery',
-                           '/fgdata/Airports', '/fgdata/Navaids']) {
+                           '/fgdata/Airports', '/fgdata/Navaids', '/fgdata/Scenery/Objects/w130n30/w123n37', '/fgdata/Aircraft/c172p/Models', '/fgdata/Models/Airport']) {
             try { FS.mkdirTree(d); } catch (_) {}
           }
           try {
@@ -1548,11 +1622,13 @@
       }
 
       function readFlight() {
+        const rawAlt = getProp('/position/altitude-ft');
+        const rawAgl = getProp('/position/altitude-agl-ft');
         return {
           lat: getProp('/position/latitude-deg'),
           lon: getProp('/position/longitude-deg'),
-          alt: getProp('/position/altitude-ft'),
-          agl: getProp('/position/altitude-agl-ft'),
+          alt: (rawAlt < -1000 || !Number.isFinite(rawAlt)) ? 0 : rawAlt,
+          agl: (rawAgl < -1000 || !Number.isFinite(rawAgl)) ? 0 : rawAgl,
           ias: getProp('/velocities/airspeed-kt'),
           gs: getProp('/velocities/groundspeed-kt'),
           vs: getProp('/velocities/vertical-speed-fps') * 60.0,

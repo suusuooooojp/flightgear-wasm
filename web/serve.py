@@ -7,6 +7,7 @@ import sys
 
 mimetypes.add_type("application/wasm", ".wasm")
 mimetypes.add_type("application/javascript", ".js")
+mimetypes.add_type("text/plain", ".wgsl")
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
 ROOT = sys.argv[2] if len(sys.argv) > 2 else os.path.dirname(os.path.abspath(__file__))

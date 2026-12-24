@@ -35,6 +35,13 @@
     .ok { color: #3fb950; border-color: #238636 !important; }
     .warn { color: #d29922; border-color: #9e6a03 !important; }
     .err { color: #f85149; border-color: #da3633 !important; }
+    .viewport-stack {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      height: 480px;
+      margin-bottom: 12px;
+    }
     canvas {
       width: 100%;
       max-width: 960px;
@@ -43,7 +50,12 @@
       border: 1px solid #30363d;
       border-radius: 6px;
       display: block;
-      margin-bottom: 12px;
+    }
+    #canvas-wgpu {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
     }
     pre#log {
       background: #010409;
@@ -60,15 +72,19 @@
 </head>
 <body>
   <header>
-    <div><strong>FlightGear 2024.2.0 (WASM)</strong> — Emscripten / WebGL2 / OpenAL Web Audio</div>
+    <div><strong>FlightGear 2024.2.0 (WASM)</strong> — Emscripten / WebGPU + WebGL2 / OpenAL Web Audio</div>
     <div class="badges">
       <span id="badge-coi">COI: checking</span>
+      <span id="badge-webgpu">WebGPU: checking</span>
       <span id="badge-webgl2">WebGL2: checking</span>
       <span id="badge-status">Status: booting</span>
     </div>
   </header>
 
-  <canvas id="canvas" width="960" height="480" oncontextmenu="event.preventDefault()"></canvas>
+  <div class="viewport-stack">
+    <canvas id="canvas" width="960" height="480" oncontextmenu="event.preventDefault()"></canvas>
+    <canvas id="canvas-wgpu" width="960" height="480"></canvas>
+  </div>
   <pre id="log"></pre>
 
   <script>
@@ -549,9 +565,39 @@
       ]
     };
   </script>
+  <script src="/webgpu_pipeline.js"></script>
   <script>
     (() => {
       const p = new URLSearchParams(window.location.search);
+      const badgeWGPU = document.getElementById('badge-webgpu');
+      const wgpuCanvas = document.getElementById('canvas-wgpu');
+      const rendererParam = (p.get('renderer') || 'auto').toLowerCase();
+      const wantWebGPU = rendererParam !== 'webgl2';
+
+      if (wantWebGPU && window.FlightGearWebGPUPipeline) {
+        const pipe = new window.FlightGearWebGPUPipeline({
+          sourceCanvas: canvas,
+          targetCanvas: wgpuCanvas,
+          onStatus: (cls, text) => {
+            if (badgeWGPU) {
+              badgeWGPU.className = cls;
+              badgeWGPU.textContent = text;
+            }
+          },
+          onLog: (tag, msg) => appendLog(tag, msg),
+        });
+        window.__fgWebGPUPipeline = pipe;
+        pipe.init().then((ok) => {
+          if (ok) {
+            wgpuCanvas.style.display = 'block';
+            pipe.start();
+          }
+        });
+      } else if (badgeWGPU) {
+        badgeWGPU.className = 'warn';
+        badgeWGPU.textContent = rendererParam === 'webgl2' ? 'WebGPU: disabled' : 'WebGPU: unavailable';
+      }
+
       const canOffscreen = (typeof OffscreenCanvas !== 'undefined') &&
         document.getElementById('canvas') &&
         typeof document.getElementById('canvas').transferControlToOffscreen === 'function';
@@ -559,7 +605,7 @@
       const script = document.createElement('script');
       script.async = true;
       script.src = useOffscreen ? '/fgfs-offscreen.js' : '/fgfs.js';
-      console.log('[fg-loader] mode=' + (useOffscreen ? 'offscreen-worker' : 'main-thread') + ' src=' + script.src);
+      console.log('[fg-loader] mode=' + (useOffscreen ? 'offscreen-worker' : 'main-thread') + ' renderer=' + rendererParam + ' src=' + script.src);
       document.body.appendChild(script);
     })();
   </script>

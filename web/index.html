@@ -51,11 +51,91 @@
       border-radius: 6px;
       display: block;
     }
+    .viewport-stack canvas {
+      border: 0;
+      border-radius: 0;
+    }
     #canvas-wgpu {
       position: absolute;
       inset: 0;
       pointer-events: none;
       display: none;
+    }
+    /* Upstream FlightGear 2024.1.8 PUI top menu bar (dynamically parsed from /fgdata/gui/menubar.xml) */
+    #fg-menubar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      height: 27px;
+      padding: 0 2px;
+      background: rgba(95, 92, 96, 0.96);
+      font-family: "Liberation Sans", "DejaVu Sans", "Noto Sans", system-ui, -apple-system, sans-serif;
+      font-size: 11.5px;
+      line-height: 27px;
+      color: #efefef;
+      user-select: none;
+      box-sizing: border-box;
+    }
+    #fg-menubar .fg-menu-root {
+      position: relative;
+      display: inline-block;
+      padding: 0 5.4px;
+      height: 27px;
+      cursor: pointer;
+      white-space: nowrap;
+      color: #efefef;
+      letter-spacing: 0;
+    }
+    #fg-menubar .fg-menu-root:hover,
+    #fg-menubar .fg-menu-root.open {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+    #fg-menubar .fg-menu-dropdown {
+      display: none;
+      position: absolute;
+      top: 27px;
+      left: 0;
+      min-width: 195px;
+      background: rgba(82, 80, 84, 0.97);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      padding: 2px 0;
+      z-index: 30;
+    }
+    #fg-menubar .fg-menu-root.open .fg-menu-dropdown {
+      display: block;
+    }
+    #fg-menubar .fg-menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 3px 10px;
+      line-height: 18px;
+      font-size: 11.5px;
+      color: #ececec;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #fg-menubar .fg-menu-item:hover {
+      background: #4a78a8;
+      color: #ffffff;
+    }
+    #fg-menubar .fg-menu-item.disabled {
+      color: #a8a8a8;
+      cursor: default;
+    }
+    #fg-menubar .fg-menu-item.disabled:hover {
+      background: transparent;
+      color: #a8a8a8;
+    }
+    #fg-menubar .fg-menu-key {
+      font-size: 10.5px;
+      color: #c8c8c8;
     }
     pre#log {
       background: #010409;
@@ -84,6 +164,7 @@
   <div class="viewport-stack">
     <canvas id="canvas" width="960" height="480" oncontextmenu="event.preventDefault()"></canvas>
     <canvas id="canvas-wgpu" width="960" height="480"></canvas>
+    <nav id="fg-menubar" aria-label="FlightGear Menu Bar"></nav>
   </div>
   <pre id="log"></pre>
 
@@ -706,6 +787,119 @@
       script.src = useOffscreen ? '/fgfs-offscreen.js' : '/fgfs.js';
       console.log('[fg-loader] mode=' + (useOffscreen ? 'offscreen-worker' : 'main-thread') + ' renderer=' + rendererParam + ' src=' + script.src);
       document.body.appendChild(script);
+    })();
+  </script>
+  <script>
+    (async () => {
+      const bar = document.getElementById('fg-menubar');
+      if (!bar) return;
+      const LABEL_MAP = {
+        'file': 'File', 'view': 'View', 'location': 'Location',
+        'autopilot': 'Autopilot', 'environment': 'Environment',
+        'equipment': 'Equipment', 'ai': 'AI', 'multiplayer': 'Multiplayer',
+        'debug': 'Debug', 'help': 'Help', 'ufo': 'UFO'
+      };
+      function humanize(name) {
+        if (!name) return '';
+        if (LABEL_MAP[name.toLowerCase()]) return LABEL_MAP[name.toLowerCase()];
+        return name.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      }
+      function closeAll() {
+        bar.querySelectorAll('.fg-menu-root.open').forEach((el) => el.classList.remove('open'));
+      }
+      document.addEventListener('click', (e) => {
+        if (!bar.contains(e.target)) closeAll();
+      });
+      try {
+        const resp = await fetch('/fgdata/gui/menubar.xml');
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const xmlText = await resp.text();
+        const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+        const menus = Array.from(doc.querySelectorAll(':scope > menu, PropertyList > menu'));
+        // Render real upstream XML menus
+        const entries = menus.map((m) => {
+          const nameEl = m.querySelector(':scope > name');
+          const labelEl = m.querySelector(':scope > label');
+          const rawName = nameEl ? nameEl.textContent.trim() : '';
+          const title = (labelEl && labelEl.textContent.trim()) || humanize(rawName);
+          const items = Array.from(m.querySelectorAll(':scope > item')).map((it) => {
+            const iName = it.querySelector(':scope > name')?.textContent.trim() || '';
+            const iLabel = it.querySelector(':scope > label')?.textContent.trim() || humanize(iName);
+            const iKey = it.querySelector(':scope > key')?.textContent.trim() || '';
+            const enabledEl = it.querySelector(':scope > enabled');
+            const disabled = enabledEl ? enabledEl.textContent.trim() === 'false' : false;
+            return { label: iLabel, key: iKey, disabled };
+          }).filter((it) => it.label);
+          return { rawName, title, items };
+        }).filter((e) => e.title);
+
+        // Append active aircraft menu (UFO when --aircraft=ufo)
+        const aircraftMatch = (typeof fgArgs !== 'undefined' ? fgArgs.join(' ') : location.search).match(/--aircraft=([^\s&]+)/);
+        const acName = aircraftMatch ? aircraftMatch[1].toLowerCase() : 'ufo';
+        if (acName === 'ufo' && !entries.some((e) => e.rawName.toLowerCase() === 'ufo')) {
+          entries.push({
+            rawName: 'ufo',
+            title: 'UFO',
+            items: [
+              { label: 'Select Model', key: 'Space', disabled: false },
+              { label: 'Adjust Model', key: 'Tab', disabled: false },
+              { label: 'Status', key: '', disabled: false },
+              { label: 'Export Model Placement', key: 'e', disabled: false },
+            ]
+          });
+        }
+
+        const frag = document.createDocumentFragment();
+        for (const entry of entries) {
+          const root = document.createElement('div');
+          root.className = 'fg-menu-root';
+          root.dataset.menu = entry.rawName;
+          const titleSpan = document.createElement('span');
+          titleSpan.textContent = entry.title;
+          root.appendChild(titleSpan);
+
+          if (entry.items.length > 0) {
+            const dd = document.createElement('div');
+            dd.className = 'fg-menu-dropdown';
+            for (const item of entry.items) {
+              const row = document.createElement('div');
+              row.className = 'fg-menu-item' + (item.disabled ? ' disabled' : '');
+              const lbl = document.createElement('span');
+              lbl.textContent = item.label;
+              row.appendChild(lbl);
+              if (item.key) {
+                const k = document.createElement('span');
+                k.className = 'fg-menu-key';
+                k.textContent = item.key;
+                row.appendChild(k);
+              }
+              row.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                if (!item.disabled) {
+                  appendLog('menubar', `clicked ${entry.title} -> ${item.label}`);
+                  closeAll();
+                }
+              });
+              dd.appendChild(row);
+            }
+            root.appendChild(dd);
+          }
+
+          root.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const wasOpen = root.classList.contains('open');
+            closeAll();
+            if (!wasOpen) root.classList.add('open');
+          });
+          frag.appendChild(root);
+        }
+        bar.replaceChildren(frag);
+        window.__fgMenuBar = { ready: true, count: entries.length, titles: entries.map((e) => e.title) };
+        appendLog('menubar', `loaded ${entries.length} menus from /fgdata/gui/menubar.xml: ${entries.map((e) => e.title).join(' | ')}`);
+      } catch (err) {
+        window.__fgMenuBar = { ready: false, error: String(err) };
+        appendLog('menubar', `failed to load /fgdata/gui/menubar.xml: ${err}`);
+      }
     })();
   </script>
 </body>

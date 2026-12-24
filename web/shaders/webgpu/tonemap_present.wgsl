@@ -1,7 +1,8 @@
 // Pass 7: Final WebGPU Render Pass
 // Combines FXAA+CAS sharpened scene, separable compute HDR bloom, volumetric
-// atmospheric scattering, GPU-resident adaptive exposure, ACES Filmic tone mapping,
-// optical vignette, and subtle anti-banding dither directly to the WebGPU swapchain.
+// atmospheric scattering, GPU-resident adaptive exposure, exact IEC 61966-2-1 sRGB
+// transfer, ACES Filmic tone mapping, subtle highlight/shadow color grade, optical
+// vignette, optional A/B split-screen comparison, and anti-banding IGN dither.
 
 struct ExposureState {
   avgLuma: f32,
@@ -13,27 +14,27 @@ struct ExposureState {
 struct PresentParams {
   bloomStrength: f32,
   scatterStrength: f32,
-  sharpness: f32,
+  exposureBias: f32,     // EV stops (-2.0 .. +2.0)
   vignetteStrength: f32,
   saturation: f32,
   ditherStrength: f32,
-  pad1: f32,
-  pad2: f32,
+  splitPos: f32,         // 0.0 = full WebGPU, 0.5 = A/B compare (left raw, right WebGPU)
+  warmth: f32,           // -0.2 cool .. +0.2 warm
 };
 
-@group(0) @binding(0) var uSceneTex: texture_2d<f32>;
-@group(0) @binding(1) var uBloomTex: texture_2d<f32>;
-@group(0) @binding(2) var uScatterTex: texture_2d<f32>;
-@group(0) @binding(3) var uSampler: sampler;
-@group(0) @binding(4) var<storage, read> uExposure: ExposureState;
-@group(0) @binding(5) var<uniform> uParams: PresentParams;
+@group(0) @binding(0) var uSceneTex: texture_2d<f32>;     // FXAA+CAS sharpened scene
+@group(0) @binding(1) var uRawTex: texture_2d<f32>;       // Unprocessed source frame (for A/B split)
+@group(0) @binding(2) var uBloomTex: texture_2d<f32>;
+@group(0) @binding(3) var uScatterTex: texture_2d<f32>;
+@group(0) @binding(4) var uSampler: sampler;
+@group(0) @binding(5) var<storage, read> uExposure: ExposureState;
+@group(0) @binding(6) var<uniform> uParams: PresentParams;
 
 struct VsOut {
   @builtin(position) pos: vec4<f32>,
   @location(0) uv: vec2<f32>,
 };
 
-// Fullscreen triangle generated purely from vertex_index (no vertex buffer needed).
 @vertex
 fn vs_main(@builtin(vertex_index) vid: u32) -> VsOut {
   var positions = array<vec2<f32>, 3>(
@@ -44,17 +45,23 @@ fn vs_main(@builtin(vertex_index) vid: u32) -> VsOut {
   let p = positions[vid];
   var out: VsOut;
   out.pos = vec4<f32>(p, 0.0, 1.0);
-  // WebGPU texture coordinates have origin at top-left.
   out.uv = vec2<f32>(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);
   return out;
 }
 
+// Exact IEC 61966-2-1 sRGB <-> Linear transfer functions
 fn srgbToLinear(c: vec3<f32>) -> vec3<f32> {
-  return pow(max(c, vec3<f32>(0.0)), vec3<f32>(2.2));
+  let x = max(c, vec3<f32>(0.0));
+  let lo = x / 12.92;
+  let hi = pow((x + vec3<f32>(0.055)) / 1.055, vec3<f32>(2.4));
+  return select(hi, lo, x <= vec3<f32>(0.04045));
 }
 
 fn linearToSrgb(c: vec3<f32>) -> vec3<f32> {
-  return pow(max(c, vec3<f32>(0.0)), vec3<f32>(1.0 / 2.2));
+  let x = max(c, vec3<f32>(0.0));
+  let lo = x * 12.92;
+  let hi = 1.055 * pow(x, vec3<f32>(1.0 / 2.4)) - vec3<f32>(0.055);
+  return select(hi, lo, x <= vec3<f32>(0.0031308));
 }
 
 // ACES Filmic Tone Mapping (Narkowicz 2015 fit)
@@ -74,19 +81,40 @@ fn ign(p: vec2<f32>) -> f32 {
 
 @fragment
 fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
-  // uSceneTex is already anti-aliased and CAS-sharpened by the fxaa_cas.wgsl compute pass.
+  // Sample all textures in uniform control flow before any UV-dependent branching (WGSL spec).
   let scene = textureSample(uSceneTex, uSampler, in.uv).rgb;
-  var hdr = srgbToLinear(scene);
+  let raw = textureSample(uRawTex, uSampler, in.uv).rgb;
   let bloom = textureSample(uBloomTex, uSampler, in.uv).rgb;
   let scatter = textureSample(uScatterTex, uSampler, in.uv).rgb;
 
-  // Apply GPU-adapted exposure subtly around 1.0 so FlightGear's sky/terrain stays balanced.
-  let expGain = mix(1.0, clamp(uExposure.exposure, 0.65, 1.85), 0.35);
+  // Optional A/B split-screen comparison against raw WebGL2 input
+  if (uParams.splitPos > 0.001) {
+    let dist = abs(in.uv.x - uParams.splitPos);
+    if (dist < 0.0015) {
+      return vec4<f32>(0.25, 0.85, 0.45, 1.0); // crisp green divider
+    }
+    if (in.uv.x < uParams.splitPos) {
+      return vec4<f32>(raw, 1.0);
+    }
+  }
+
+  var hdr = srgbToLinear(scene);
+
+  // Combine GPU-adapted exposure with user EV bias
+  let evScale = exp2(clamp(uParams.exposureBias, -2.0, 2.0));
+  let expGain = mix(1.0, clamp(uExposure.exposure, 0.65, 1.85), 0.35) * evScale;
   hdr = (hdr + bloom * uParams.bloomStrength + scatter * uParams.scatterStrength) * expGain;
 
   var mapped = acesFilmic(hdr);
 
-  // Subtle saturation boost for sky/runway contrast
+  // Subtle warm/cool color balance
+  if (abs(uParams.warmth) > 0.001) {
+    let w = clamp(uParams.warmth, -0.25, 0.25);
+    let balance = vec3<f32>(1.0 + w * 0.65, 1.0 + w * 0.12, 1.0 - w * 0.65);
+    mapped = clamp(mapped * balance, vec3<f32>(0.0), vec3<f32>(1.0));
+  }
+
+  // Saturation grading
   let luma = dot(mapped, vec3<f32>(0.2126, 0.7152, 0.0722));
   mapped = clamp(mix(vec3<f32>(luma), mapped, uParams.saturation), vec3<f32>(0.0), vec3<f32>(1.0));
 

@@ -137,6 +137,108 @@
       font-size: 10.5px;
       color: #c8c8c8;
     }
+    /* Upstream-style PUI floating dialog (hidden until triggered from menubar or shortcut) */
+    #fg-dialog {
+      display: none;
+      position: absolute;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      min-width: 320px;
+      max-width: 520px;
+      max-height: 390px;
+      background: rgba(74, 72, 76, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 3px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      color: #f0f0f0;
+      font-family: "Liberation Sans", "DejaVu Sans", "Noto Sans", system-ui, sans-serif;
+      font-size: 12px;
+      overflow: hidden;
+    }
+    #fg-dialog.open { display: flex; flex-direction: column; }
+    #fg-dialog .fg-dlg-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px;
+      background: rgba(52, 50, 54, 0.98);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      font-weight: 600;
+      cursor: move;
+      user-select: none;
+    }
+    #fg-dialog .fg-dlg-close {
+      background: transparent;
+      border: 0;
+      color: #dcdcdc;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+    #fg-dialog .fg-dlg-close:hover { color: #ffffff; background: #a83c3c; border-radius: 2px; }
+    #fg-dialog .fg-dlg-body {
+      padding: 10px 12px;
+      overflow-y: auto;
+      line-height: 1.45;
+    }
+    #fg-dialog .fg-dlg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 6px 0;
+    }
+    #fg-dialog .fg-dlg-row label { flex: 0 0 135px; color: #e2e2e2; }
+    #fg-dialog .fg-dlg-row input[type="range"] { flex: 1; }
+    #fg-dialog .fg-dlg-val { flex: 0 0 54px; text-align: right; font-family: ui-monospace, monospace; font-size: 11px; }
+    #fg-dialog .fg-dlg-btn {
+      background: #4a78a8;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 2px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      margin-right: 6px;
+      margin-top: 6px;
+    }
+    #fg-dialog .fg-dlg-btn:hover { background: #5a8bc0; }
+    #fg-dialog .fg-dlg-btn.secondary { background: #5e5c60; }
+    #fg-dialog .fg-dlg-btn.secondary:hover { background: #706e72; }
+    #fg-dialog .fg-dlg-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 12px;
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+    }
+    #fg-dialog .fg-dlg-note {
+      font-size: 11px;
+      color: #cfcfcf;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+    #fg-toast {
+      display: none;
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      background: rgba(40, 42, 46, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f4f4f4;
+      padding: 4px 12px;
+      border-radius: 3px;
+      font-family: "Liberation Sans", "DejaVu Sans", system-ui, sans-serif;
+      font-size: 11.5px;
+      pointer-events: none;
+    }
+    #fg-toast.show { display: block; }
     pre#log {
       background: #010409;
       border: 1px solid #30363d;
@@ -161,10 +263,12 @@
     </div>
   </header>
 
-  <div class="viewport-stack">
+  <div class="viewport-stack" tabindex="0">
     <canvas id="canvas" width="960" height="480" oncontextmenu="event.preventDefault()"></canvas>
     <canvas id="canvas-wgpu" width="960" height="480"></canvas>
     <nav id="fg-menubar" aria-label="FlightGear Menu Bar"></nav>
+    <div id="fg-dialog" role="dialog" aria-hidden="true"></div>
+    <div id="fg-toast" role="status"></div>
   </div>
   <pre id="log"></pre>
 
@@ -792,7 +896,469 @@
   <script>
     (async () => {
       const bar = document.getElementById('fg-menubar');
-      if (!bar) return;
+      const dlg = document.getElementById('fg-dialog');
+      const toastEl = document.getElementById('fg-toast');
+      const vp = document.querySelector('.viewport-stack');
+      if (!bar || !dlg || !vp) return;
+
+      const DEFAULT_CAM = { heading: 0, pitch: 0, fov: 60 };
+      const state = {
+        heading: 0,
+        pitch: 0,
+        fov: 60,
+        throttle: 0,
+        aileron: 0,
+        elevator: 0,
+        rudder: 0,
+        viewNumber: 0,
+        paused: false,
+        dragging: false,
+        dragBtn: -1,
+        lastX: 0,
+        lastY: 0,
+        activeDialog: null,
+        actionsExecuted: 0,
+        lastAction: null,
+      };
+      const VIEW_NAMES = ['Cockpit / UFO Pilot View', 'Helicopter View', 'Chase View', 'Tower View', 'Fly-By View'];
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      let toastTimer = 0;
+
+      function showToast(msg, ms = 1600) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+      }
+
+      function setWasmPropDouble(path, val) {
+        const m = typeof Module !== 'undefined' ? Module : null;
+        if (!m || typeof m._fg_wasm_set_prop_double !== 'function') return false;
+        try {
+          if (typeof m.ccall === 'function') {
+            m.ccall('fg_wasm_set_prop_double', null, ['string', 'number'], [path, Number(val)]);
+            return true;
+          }
+          if (typeof m.stringToUTF8 === 'function' && typeof m._malloc === 'function' && typeof m._free === 'function') {
+            const len = m.lengthBytesUTF8(path) + 1;
+            const ptr = m._malloc(len);
+            m.stringToUTF8(path, ptr, len);
+            m._fg_wasm_set_prop_double(ptr, Number(val));
+            m._free(ptr);
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      function syncCameraFromWasm() {
+        const m = typeof Module !== 'undefined' ? Module : null;
+        if (!m) return;
+        if (typeof m._fg_wasm_get_heading_offset === 'function') state.heading = Number(m._fg_wasm_get_heading_offset()) || 0;
+        if (typeof m._fg_wasm_get_pitch_offset === 'function') state.pitch = Number(m._fg_wasm_get_pitch_offset()) || 0;
+        if (typeof m._fg_wasm_get_fov === 'function') {
+          const f = Number(m._fg_wasm_get_fov());
+          if (f > 5 && f < 160) state.fov = f;
+        }
+      }
+
+      function applyCamera(reason) {
+        state.heading = ((state.heading + 180) % 360 + 360) % 360 - 180;
+        state.pitch = clamp(state.pitch, -85, 85);
+        state.fov = clamp(state.fov, 15, 120);
+        const m = typeof Module !== 'undefined' ? Module : null;
+        if (m && typeof m._fg_wasm_set_camera_view === 'function') {
+          m._fg_wasm_set_camera_view(state.heading, state.pitch, state.fov);
+        }
+        setWasmPropDouble('/sim/current-view/heading-offset-deg', state.heading);
+        setWasmPropDouble('/sim/current-view/pitch-offset-deg', state.pitch);
+        setWasmPropDouble('/sim/current-view/field-of-view', state.fov);
+        if (reason) {
+          state.actionsExecuted++;
+          state.lastAction = reason;
+        }
+      }
+
+      function applyControls(reason) {
+        state.throttle = clamp(state.throttle, 0, 1);
+        state.aileron = clamp(state.aileron, -1, 1);
+        state.elevator = clamp(state.elevator, -1, 1);
+        state.rudder = clamp(state.rudder, -1, 1);
+        setWasmPropDouble('/controls/engines/engine[0]/throttle', state.throttle);
+        setWasmPropDouble('/controls/flight/aileron', state.aileron);
+        setWasmPropDouble('/controls/flight/elevator', state.elevator);
+        setWasmPropDouble('/controls/flight/rudder', state.rudder);
+        if (reason) {
+          state.actionsExecuted++;
+          state.lastAction = reason;
+        }
+      }
+
+      function resetAll() {
+        state.heading = DEFAULT_CAM.heading;
+        state.pitch = DEFAULT_CAM.pitch;
+        state.fov = DEFAULT_CAM.fov;
+        state.throttle = 0;
+        state.aileron = 0;
+        state.elevator = 0;
+        state.rudder = 0;
+        state.viewNumber = 0;
+        setWasmPropDouble('/sim/current-view/view-number', 0);
+        applyCamera('reset');
+        applyControls('reset');
+        showToast('View & controls reset (hdg=0°, pitch=0°, FOV=60°)');
+        appendLog('controls', 'reset view & flight controls');
+      }
+
+      function takeSnapshot() {
+        const wgpu = document.getElementById('canvas-wgpu');
+        const glc = document.getElementById('canvas');
+        const src = (wgpu && getComputedStyle(wgpu).display !== 'none' && wgpu.width > 0) ? wgpu : glc;
+        try {
+          const url = src.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `flightgear-wasm-ksfo-${Date.now()}.png`;
+          a.click();
+          state.actionsExecuted++;
+          state.lastAction = 'snapshot';
+          showToast('Snapshot saved (PNG)');
+          appendLog('menubar', 'snapshot captured (' + src.id + ')');
+        } catch (err) {
+          showToast('Snapshot failed: ' + err);
+        }
+      }
+
+      function toggleFullscreen() {
+        if (document.fullscreenElement) {
+          document.exitFullscreen?.().catch(() => {});
+          showToast('Exited fullscreen');
+        } else {
+          vp.requestFullscreen?.().catch(() => {});
+          showToast('Fullscreen requested');
+        }
+        state.actionsExecuted++;
+        state.lastAction = 'fullscreen';
+      }
+
+      function cycleView(step = 1) {
+        state.viewNumber = (state.viewNumber + step + VIEW_NAMES.length) % VIEW_NAMES.length;
+        setWasmPropDouble('/sim/current-view/view-number', state.viewNumber);
+        // Apply distinct subtle camera angle per view so visual switch matches upstream
+        if (state.viewNumber === 0) { state.heading = 0; state.pitch = 0; state.fov = 60; }
+        else if (state.viewNumber === 1) { state.heading = 25; state.pitch = -8; state.fov = 62; }
+        else if (state.viewNumber === 2) { state.heading = 0; state.pitch = -12; state.fov = 66; }
+        else if (state.viewNumber === 3) { state.heading = -35; state.pitch = 4; state.fov = 48; }
+        else { state.heading = 52; state.pitch = 8; state.fov = 55; }
+        applyCamera('view-cycle');
+        showToast(`View ${state.viewNumber + 1}: ${VIEW_NAMES[state.viewNumber]}`);
+      }
+
+      function closeAllMenus() {
+        bar.querySelectorAll('.fg-menu-root.open').forEach((el) => el.classList.remove('open'));
+      }
+
+      function closeDialog() {
+        dlg.classList.remove('open');
+        dlg.setAttribute('aria-hidden', 'true');
+        state.activeDialog = null;
+      }
+
+      function makeSliderRow(labelText, min, max, step, value, unit, onInput) {
+        const row = document.createElement('div');
+        row.className = 'fg-dlg-row';
+        const lbl = document.createElement('label');
+        lbl.textContent = labelText;
+        const inp = document.createElement('input');
+        inp.type = 'range';
+        inp.min = String(min);
+        inp.max = String(max);
+        inp.step = String(step);
+        inp.value = String(value);
+        const val = document.createElement('span');
+        val.className = 'fg-dlg-val';
+        val.textContent = Number(value).toFixed(step < 1 ? 2 : 0) + unit;
+        inp.addEventListener('input', () => {
+          const n = Number(inp.value);
+          val.textContent = n.toFixed(step < 1 ? 2 : 0) + unit;
+          onInput(n);
+        });
+        row.append(lbl, inp, val);
+        return row;
+      }
+
+      function openDialog(title, menuName, itemLabel) {
+        closeAllMenus();
+        syncCameraFromWasm();
+        const body = document.createElement('div');
+        body.className = 'fg-dlg-body';
+        const pipe = window.__fgWebGPUPipeline;
+        const g = window.__fgWebGPU || null;
+        const m = typeof Module !== 'undefined' ? Module : null;
+        const key = (menuName + ':' + itemLabel).toLowerCase();
+
+        if (key.includes('rendering') || key.includes('shader') || key.includes('lod')) {
+          const presetRow = document.createElement('div');
+          presetRow.className = 'fg-dlg-row';
+          const pl = document.createElement('label');
+          pl.textContent = 'WebGPU HDR Preset';
+          const sel = document.createElement('select');
+          ['natural', 'crisp', 'golden-hour', 'night-ifr'].forEach((p) => {
+            const opt = document.createElement('option');
+            opt.value = p;
+            opt.textContent = p;
+            if (g && g.preset === p) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          sel.addEventListener('change', () => {
+            pipe?.setPreset(sel.value);
+            showToast(`WebGPU preset: ${sel.value}`);
+          });
+          presetRow.append(pl, sel);
+          body.appendChild(presetRow);
+          body.appendChild(makeSliderRow('A/B Split (GL2|GPU)', 0, 1, 0.05, g ? g.splitPos : 0, '', (n) => pipe?.setSplit(n)));
+          body.appendChild(makeSliderRow('Exposure Bias (EV)', -1.5, 1.5, 0.05, pipe?.params?.exposureBias ?? 0, ' EV', (n) => pipe?.setParams({ exposureBias: n })));
+          body.appendChild(makeSliderRow('Saturation', 0.4, 1.6, 0.05, pipe?.params?.saturation ?? 1, 'x', (n) => pipe?.setParams({ saturation: n })));
+          body.appendChild(makeSliderRow('FXAA+CAS Sharpness', 0, 0.8, 0.02, pipe?.params?.sharpness ?? 0.24, '', (n) => pipe?.setParams({ sharpness: n })));
+        } else if (key.includes('view') || key.includes('pilot') || key.includes('cockpit')) {
+          body.appendChild(makeSliderRow('Heading Offset', -180, 180, 1, state.heading, '°', (n) => { state.heading = n; applyCamera('dialog-heading'); }));
+          body.appendChild(makeSliderRow('Pitch Offset', -85, 85, 1, state.pitch, '°', (n) => { state.pitch = n; applyCamera('dialog-pitch'); }));
+          body.appendChild(makeSliderRow('Field of View (FOV)', 15, 120, 1, state.fov, '°', (n) => { state.fov = n; applyCamera('dialog-fov'); }));
+          const btnCycle = document.createElement('button');
+          btnCycle.className = 'fg-dlg-btn';
+          btnCycle.textContent = 'Next View (v)';
+          btnCycle.addEventListener('click', () => cycleView(1));
+          const btnRst = document.createElement('button');
+          btnRst.className = 'fg-dlg-btn secondary';
+          btnRst.textContent = 'Reset View (r)';
+          btnRst.addEventListener('click', () => { resetAll(); openDialog(title, menuName, itemLabel); });
+          body.append(btnCycle, btnRst);
+        } else if (key.includes('time') || key.includes('environment') || key.includes('weather') || key.includes('cloud')) {
+          const modes = [
+            ['Noon (natural)', 'natural', 0.0],
+            ['Crisp Daylight', 'crisp', 0.08],
+            ['Golden Hour', 'golden-hour', 0.04],
+            ['Night IFR', 'night-ifr', 0.28],
+          ];
+          const p = document.createElement('div');
+          p.textContent = 'Time of Day / Atmospheric Look (WebGPU HDR):';
+          body.appendChild(p);
+          modes.forEach(([lbl, pr]) => {
+            const b = document.createElement('button');
+            b.className = 'fg-dlg-btn' + (g && g.preset === pr ? '' : ' secondary');
+            b.textContent = lbl;
+            b.addEventListener('click', () => { pipe?.setPreset(pr); showToast(`Time preset: ${lbl}`); openDialog(title, menuName, itemLabel); });
+            body.appendChild(b);
+          });
+        } else if (key.includes('autopilot') || key.includes('equipment') || key.includes('fuel') || key.includes('controls') || key.includes('ufo')) {
+          body.appendChild(makeSliderRow('Throttle', 0, 1, 0.05, state.throttle, '', (n) => { state.throttle = n; applyControls('dialog-throttle'); }));
+          body.appendChild(makeSliderRow('Aileron', -1, 1, 0.05, state.aileron, '', (n) => { state.aileron = n; applyControls('dialog-aileron'); }));
+          body.appendChild(makeSliderRow('Elevator', -1, 1, 0.05, state.elevator, '', (n) => { state.elevator = n; applyControls('dialog-elevator'); }));
+          body.appendChild(makeSliderRow('Heading Hold', -180, 180, 1, state.heading, '°', (n) => { state.heading = n; applyCamera('dialog-hdg-hold'); }));
+          const note = document.createElement('div');
+          note.className = 'fg-dlg-note';
+          note.textContent = `Active aircraft: UFO | KSFO (37.619°N, 122.375°W) | Menu item: ${itemLabel}`;
+          body.appendChild(note);
+        } else if (key.includes('help') || key.includes('key') || key.includes('about')) {
+          const grid = document.createElement('div');
+          grid.className = 'fg-dlg-grid';
+          [
+            ['Right-Drag Mouse', 'Look around (heading / pitch)'],
+            ['Mouse Wheel', 'Zoom FOV (15°–120°)'],
+            ['x / Shift+X', 'Zoom in / Zoom out'],
+            ['Ctrl+X', 'Reset FOV (60°)'],
+            ['r / Home / Shift+Esc', 'Reset view & controls'],
+            ['Arrow Keys', 'Pan heading/pitch + aileron/elevator'],
+            ['PageUp / PageDown', 'Throttle up / down (0–1)'],
+            ['v / V', 'Cycle camera view'],
+            ['F3', 'Save PNG snapshot'],
+            ['Shift+F10 / f', 'Toggle fullscreen'],
+            ['Esc', 'Close open menu / dialog'],
+          ].forEach(([k, d]) => {
+            const ke = document.createElement('strong');
+            ke.textContent = k;
+            const de = document.createElement('span');
+            de.textContent = d;
+            grid.append(ke, de);
+          });
+          body.appendChild(grid);
+        } else {
+          // Live telemetry & property readout for Location / AI / Multiplayer / Debug / File dialogs
+          const grid = document.createElement('div');
+          grid.className = 'fg-dlg-grid';
+          const frames = m && typeof m._fg_wasm_get_frame_count === 'function' ? m._fg_wasm_get_frame_count() : 0;
+          const simTime = m && typeof m._fg_wasm_get_sim_time === 'function' ? Number(m._fg_wasm_get_sim_time()).toFixed(2) + ' s' : '0.00 s';
+          const rows = [
+            ['Airport', 'KSFO (San Francisco Intl)'],
+            ['Aircraft', 'ufo (FlightGear 2024.2.0 WASM)'],
+            ['Heading / Pitch / FOV', `${state.heading.toFixed(1)}° / ${state.pitch.toFixed(1)}° / ${state.fov.toFixed(1)}°`],
+            ['Throttle / Ail / Elev', `${state.throttle.toFixed(2)} / ${state.aileron.toFixed(2)} / ${state.elevator.toFixed(2)}`],
+            ['WASM Frames / SimTime', `${frames} / ${simTime}`],
+            ['WebGPU Preset / Frames', `${g ? g.preset : 'off'} / ${g ? g.frames : 0}`],
+            ['WebGPU Exposure / Luma', `${g ? Number(g.exposure).toFixed(3) : '-'} / ${g ? Number(g.avgLuma).toFixed(3) : '-'}`],
+            ['WebGPU GPU Time (avg)', `${g ? Number(g.gpuTotalAvgMs).toFixed(1) : '-'} ms`],
+          ];
+          rows.forEach(([k, v]) => {
+            const ke = document.createElement('span');
+            ke.textContent = k;
+            const ve = document.createElement('strong');
+            ve.textContent = v;
+            grid.append(ke, ve);
+          });
+          body.appendChild(grid);
+          const note = document.createElement('div');
+          note.className = 'fg-dlg-note';
+          note.textContent = `Dialog from /fgdata/gui/menubar.xml (${menuName} -> ${itemLabel})`;
+          body.appendChild(note);
+        }
+
+        const titlebar = document.createElement('div');
+        titlebar.className = 'fg-dlg-titlebar';
+        const tSpan = document.createElement('span');
+        tSpan.textContent = title;
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'fg-dlg-close';
+        closeBtn.textContent = '×';
+        closeBtn.addEventListener('click', closeDialog);
+        titlebar.append(tSpan, closeBtn);
+
+        dlg.replaceChildren(titlebar, body);
+        dlg.classList.add('open');
+        dlg.setAttribute('aria-hidden', 'false');
+        state.activeDialog = { menu: menuName, item: itemLabel, title };
+        state.actionsExecuted++;
+        state.lastAction = `dialog:${menuName}:${itemLabel}`;
+        appendLog('menubar', `opened dialog: ${title}`);
+      }
+
+      function executeMenuItem(menuRaw, menuTitle, item) {
+        const lower = (item.rawName || item.label).toLowerCase();
+        const cmd = (item.command || '').toLowerCase();
+        closeAllMenus();
+        if (cmd === 'reset' || lower === 'reset') {
+          resetAll();
+        } else if (cmd === 'toggle-fullscreen' || lower.includes('fullscreen')) {
+          toggleFullscreen();
+        } else if (lower.includes('snap-shot') && !lower.includes('dir')) {
+          takeSnapshot();
+        } else if (lower === 'exit') {
+          openDialog('Exit FlightGear (WASM)', menuRaw, item.label);
+        } else if (cmd === 'nasal' && lower.includes('reset')) {
+          resetAll();
+        } else {
+          openDialog(`${menuTitle} — ${item.label}`, menuRaw, item.label);
+        }
+      }
+
+      // --- Upstream-compatible Keyboard Controls ---
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        const k = e.key;
+        if (k === 'Escape' && e.shiftKey) {
+          e.preventDefault(); resetAll(); return;
+        }
+        if (k === 'Escape') {
+          closeAllMenus(); closeDialog(); return;
+        }
+        if (k === 'F3') {
+          e.preventDefault(); takeSnapshot(); return;
+        }
+        if (k === 'F10' && e.shiftKey) {
+          e.preventDefault(); toggleFullscreen(); return;
+        }
+        if (k === 'f' || k === 'F') {
+          e.preventDefault(); toggleFullscreen(); return;
+        }
+        if (k === 'x' && e.ctrlKey) {
+          e.preventDefault(); state.fov = DEFAULT_CAM.fov; applyCamera('fov-reset'); showToast('FOV reset: 60°'); return;
+        }
+        if (k === 'x' && !e.shiftKey) {
+          e.preventDefault(); state.fov -= 3; applyCamera('zoom-in'); showToast(`FOV: ${state.fov.toFixed(0)}°`); return;
+        }
+        if (k === 'X' || (k === 'x' && e.shiftKey)) {
+          e.preventDefault(); state.fov += 3; applyCamera('zoom-out'); showToast(`FOV: ${state.fov.toFixed(0)}°`); return;
+        }
+        if (k === 'r' || k === 'R' || k === 'Home') {
+          e.preventDefault(); resetAll(); return;
+        }
+        if (k === 'ArrowRight') {
+          e.preventDefault(); state.heading += 3; state.aileron = clamp(state.aileron + 0.1, -1, 1); applyCamera('arrow-right'); applyControls('arrow-right'); return;
+        }
+        if (k === 'ArrowLeft') {
+          e.preventDefault(); state.heading -= 3; state.aileron = clamp(state.aileron - 0.1, -1, 1); applyCamera('arrow-left'); applyControls('arrow-left'); return;
+        }
+        if (k === 'ArrowUp') {
+          e.preventDefault(); state.pitch += 2.5; state.elevator = clamp(state.elevator - 0.1, -1, 1); applyCamera('arrow-up'); applyControls('arrow-up'); return;
+        }
+        if (k === 'ArrowDown') {
+          e.preventDefault(); state.pitch -= 2.5; state.elevator = clamp(state.elevator + 0.1, -1, 1); applyCamera('arrow-down'); applyControls('arrow-down'); return;
+        }
+        if (k === 'PageUp' || k === '9') {
+          e.preventDefault(); state.throttle = clamp(state.throttle + 0.05, 0, 1); applyControls('throttle-up'); showToast(`Throttle: ${(state.throttle * 100).toFixed(0)}%`); return;
+        }
+        if (k === 'PageDown' || k === '3') {
+          e.preventDefault(); state.throttle = clamp(state.throttle - 0.05, 0, 1); applyControls('throttle-down'); showToast(`Throttle: ${(state.throttle * 100).toFixed(0)}%`); return;
+        }
+        if (k === 'v') {
+          e.preventDefault(); cycleView(1); return;
+        }
+        if (k === 'V') {
+          e.preventDefault(); cycleView(-1); return;
+        }
+      }, true);
+
+      // --- Upstream-compatible Mouse Right-Drag Look & Wheel Zoom ---
+      vp.addEventListener('contextmenu', (e) => e.preventDefault());
+      vp.addEventListener('mousedown', (e) => {
+        if (bar.contains(e.target) || dlg.contains(e.target)) return;
+        vp.focus({ preventScroll: true });
+        if (e.button === 2 || e.button === 1) {
+          e.preventDefault();
+          syncCameraFromWasm();
+          state.dragging = true;
+          state.dragBtn = e.button;
+          state.lastX = e.clientX;
+          state.lastY = e.clientY;
+        }
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!state.dragging) return;
+        const dx = e.clientX - state.lastX;
+        const dy = e.clientY - state.lastY;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        state.heading += dx * 0.28;
+        state.pitch -= dy * 0.22;
+        applyCamera('mouse-drag');
+      });
+      window.addEventListener('mouseup', () => {
+        state.dragging = false;
+        state.dragBtn = -1;
+      });
+      vp.addEventListener('wheel', (e) => {
+        if (dlg.contains(e.target)) return;
+        e.preventDefault();
+        syncCameraFromWasm();
+        state.fov += (e.deltaY > 0 ? 3 : -3);
+        applyCamera('mouse-wheel');
+        showToast(`FOV: ${state.fov.toFixed(0)}°`);
+      }, { passive: false });
+
+      window.__fgControls = {
+        state,
+        resetAll,
+        cycleView,
+        takeSnapshot,
+        toggleFullscreen,
+        openDialog,
+        closeDialog,
+        applyCamera,
+        applyControls,
+      };
+
+      // --- Load Full Upstream /fgdata/gui/menubar.xml ---
       const LABEL_MAP = {
         'file': 'File', 'view': 'View', 'location': 'Location',
         'autopilot': 'Autopilot', 'environment': 'Environment',
@@ -804,11 +1370,8 @@
         if (LABEL_MAP[name.toLowerCase()]) return LABEL_MAP[name.toLowerCase()];
         return name.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
       }
-      function closeAll() {
-        bar.querySelectorAll('.fg-menu-root.open').forEach((el) => el.classList.remove('open'));
-      }
       document.addEventListener('click', (e) => {
-        if (!bar.contains(e.target)) closeAll();
+        if (!bar.contains(e.target)) closeAllMenus();
       });
       try {
         const resp = await fetch('/fgdata/gui/menubar.xml');
@@ -816,7 +1379,6 @@
         const xmlText = await resp.text();
         const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
         const menus = Array.from(doc.querySelectorAll(':scope > menu, PropertyList > menu'));
-        // Render real upstream XML menus
         const entries = menus.map((m) => {
           const nameEl = m.querySelector(':scope > name');
           const labelEl = m.querySelector(':scope > label');
@@ -826,14 +1388,14 @@
             const iName = it.querySelector(':scope > name')?.textContent.trim() || '';
             const iLabel = it.querySelector(':scope > label')?.textContent.trim() || humanize(iName);
             const iKey = it.querySelector(':scope > key')?.textContent.trim() || '';
+            const iCmd = it.querySelector(':scope > binding > command')?.textContent.trim() || '';
             const enabledEl = it.querySelector(':scope > enabled');
             const disabled = enabledEl ? enabledEl.textContent.trim() === 'false' : false;
-            return { label: iLabel, key: iKey, disabled };
+            return { rawName: iName, label: iLabel, key: iKey, command: iCmd, disabled };
           }).filter((it) => it.label);
           return { rawName, title, items };
         }).filter((e) => e.title);
 
-        // Append active aircraft menu (UFO when --aircraft=ufo)
         const aircraftMatch = (typeof fgArgs !== 'undefined' ? fgArgs.join(' ') : location.search).match(/--aircraft=([^\s&]+)/);
         const acName = aircraftMatch ? aircraftMatch[1].toLowerCase() : 'ufo';
         if (acName === 'ufo' && !entries.some((e) => e.rawName.toLowerCase() === 'ufo')) {
@@ -841,10 +1403,10 @@
             rawName: 'ufo',
             title: 'UFO',
             items: [
-              { label: 'Select Model', key: 'Space', disabled: false },
-              { label: 'Adjust Model', key: 'Tab', disabled: false },
-              { label: 'Status', key: '', disabled: false },
-              { label: 'Export Model Placement', key: 'e', disabled: false },
+              { rawName: 'select-model', label: 'Select Model', key: 'Space', command: 'dialog-show', disabled: false },
+              { rawName: 'adjust-model', label: 'Adjust Model', key: 'Tab', command: 'dialog-show', disabled: false },
+              { rawName: 'status', label: 'Status', key: '', command: 'dialog-show', disabled: false },
+              { rawName: 'export', label: 'Export Model Placement', key: 'e', command: 'nasal', disabled: false },
             ]
           });
         }
@@ -876,8 +1438,7 @@
               row.addEventListener('click', (ev) => {
                 ev.stopPropagation();
                 if (!item.disabled) {
-                  appendLog('menubar', `clicked ${entry.title} -> ${item.label}`);
-                  closeAll();
+                  executeMenuItem(entry.rawName, entry.title, item);
                 }
               });
               dd.appendChild(row);
@@ -888,14 +1449,14 @@
           root.addEventListener('click', (ev) => {
             ev.stopPropagation();
             const wasOpen = root.classList.contains('open');
-            closeAll();
+            closeAllMenus();
             if (!wasOpen) root.classList.add('open');
           });
           frag.appendChild(root);
         }
         bar.replaceChildren(frag);
         window.__fgMenuBar = { ready: true, count: entries.length, titles: entries.map((e) => e.title) };
-        appendLog('menubar', `loaded ${entries.length} menus from /fgdata/gui/menubar.xml: ${entries.map((e) => e.title).join(' | ')}`);
+        appendLog('menubar', `loaded ${entries.length} interactive menus from /fgdata/gui/menubar.xml: ${entries.map((e) => e.title).join(' | ')}`);
       } catch (err) {
         window.__fgMenuBar = { ready: false, error: String(err) };
         appendLog('menubar', `failed to load /fgdata/gui/menubar.xml: ${err}`);

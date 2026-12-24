@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: flightgear-wasm
+    runtime: python
+    plan: free
+    buildCommand: bash scripts/fetch_release_assets.sh
+    startCommand: python3 web/serve.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: FG_GITHUB_REPO
+        value: "suusuooooojp/flightgear-wasm"
+      - key: FG_RELEASE_TAG
+        value: "v2024.2.0-wasm-m30"
+      - key: FG_RELEASE_ASSET
+        value: "flightgear-wasm-m30.tar.gz"

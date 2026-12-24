@@ -100,12 +100,17 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
 
   var hdr = srgbToLinear(scene);
 
-  // Combine GPU-adapted exposure with user EV bias
+  // Combine GPU-adapted exposure subtly with user EV bias (keeps daylight sky bright blue)
   let evScale = exp2(clamp(uParams.exposureBias, -2.0, 2.0));
-  let expGain = mix(1.0, clamp(uExposure.exposure, 0.65, 1.85), 0.35) * evScale;
+  let expGain = mix(1.0, clamp(uExposure.exposure, 0.85, 1.25), 0.12) * evScale;
   hdr = (hdr + bloom * uParams.bloomStrength + scatter * uParams.scatterStrength) * expGain;
 
-  var mapped = acesFilmic(hdr);
+  // Soft-shoulder ACES Filmic normalized to white point so sky highlights stay crisp
+  // instead of compressing pure white (1.0) down to ~0.80 grey.
+  let whitePoint = acesFilmic(vec3<f32>(1.15));
+  var mapped = clamp(acesFilmic(hdr) / max(whitePoint, vec3<f32>(0.001)), vec3<f32>(0.0), vec3<f32>(1.0));
+  // Preserve original sky hue/brightness in bright sunlit areas (upstream FlightGear fidelity)
+  mapped = mix(clamp(hdr, vec3<f32>(0.0), vec3<f32>(1.0)), mapped, 0.45);
 
   // Subtle warm/cool color balance
   if (abs(uParams.warmth) > 0.001) {

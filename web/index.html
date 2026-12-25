@@ -324,8 +324,8 @@
   <div class="viewport-stack" tabindex="0">
     <canvas id="canvas" width="960" height="480" oncontextmenu="event.preventDefault()"></canvas>
     <canvas id="canvas-wgpu" width="960" height="480"></canvas>
-    <canvas id="fg-cockpit" class="open" width="960" height="480"></canvas>
-    <canvas id="fg-hud" class="open" width="960" height="480"></canvas>
+    <canvas id="fg-cockpit" width="960" height="480"></canvas>
+    <canvas id="fg-hud" width="960" height="480"></canvas>
     <nav id="fg-menubar" aria-label="FlightGear Menu Bar"></nav>
     <div id="fg-dialog" role="dialog" aria-hidden="true"></div>
     <div id="fg-toast" role="status"></div>
@@ -368,6 +368,16 @@
     // Check WebGL2 capability on an offscreen probe canvas so #canvas keeps
     // GraphicsWindowEmscripten's attributes (including preserveDrawingBuffer).
     const canvas = document.getElementById('canvas');
+    // Keep #canvas backing store locked to FlightGear WASM's 960x480 OSG viewport
+    // (defaults.xml) so Emscripten CSS-size sync never leaves a right-side black bar.
+    const _wDesc = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width');
+    const _hDesc = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'height');
+    if (_wDesc && _hDesc) {
+      _wDesc.set.call(canvas, 960);
+      _hDesc.set.call(canvas, 480);
+      Object.defineProperty(canvas, 'width', { get: () => 960, set: () => {} });
+      Object.defineProperty(canvas, 'height', { get: () => 480, set: () => {} });
+    }
     const probeCanvas = document.createElement('canvas');
     const gl = probeCanvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, stencil: true });
     badgeGL.textContent = gl ? 'WebGL2: OK' : 'WebGL2: unavailable';
@@ -518,6 +528,7 @@
         'Effects/hdr-tonemap.eff',
         'Effects/model-default.eff',
         'Effects/model-pbr.eff',
+        'Effects/model-transparent.eff',
         'Effects/moon.eff',
         'Effects/oursun.eff',
         'Effects/scenery-lights.eff',

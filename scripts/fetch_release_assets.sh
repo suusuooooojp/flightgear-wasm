@@ -4,15 +4,15 @@ set -euo pipefail
 # Fetches prebuilt fgfs.wasm, fgfs.js, and web/fgdata/ from GitHub Releases
 # during Render (or local clean-clone) builds without overwriting git-tracked UI files.
 REPO="${FG_GITHUB_REPO:-suusuooooojp/flightgear-wasm}"
-TAG="${FG_RELEASE_TAG:-v2024.2.0-wasm-m32}"
-ASSET="${FG_RELEASE_ASSET:-flightgear-wasm-m32.tar.gz}"
+TAG="${FG_RELEASE_TAG:-v2024.2.0-wasm-m34}"
+ASSET="${FG_RELEASE_ASSET:-flightgear-wasm-m34.tar.gz}"
 BASE_URL="https://github.com/${REPO}/releases/download/${TAG}"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 WEB_DIR="${ROOT_DIR}/web"
 
-if [[ -f "${WEB_DIR}/fgfs.wasm" && -f "${WEB_DIR}/fgfs.js" && -d "${WEB_DIR}/fgdata/Scenery/Objects/w130n30/w123n37" ]]; then
+if [[ -f "${WEB_DIR}/fgfs.wasm" && -f "${WEB_DIR}/fgfs.js" && -f "${WEB_DIR}/fgdata/navdata_2024_2.cache.gz" && -d "${WEB_DIR}/fgdata/Scenery/Objects/w130n30/w123n37" ]]; then
   echo "[fetch] Runtime assets already present in ${WEB_DIR}; skipping download."
   exit 0
 fi

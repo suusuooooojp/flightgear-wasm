@@ -12,6 +12,6 @@ services:
       - key: FG_GITHUB_REPO
         value: "suusuooooojp/flightgear-wasm"
       - key: FG_RELEASE_TAG
-        value: "v2024.2.0-wasm-m32"
+        value: "v2024.2.0-wasm-m34"
       - key: FG_RELEASE_ASSET
-        value: "flightgear-wasm-m32.tar.gz"
+        value: "flightgear-wasm-m34.tar.gz"

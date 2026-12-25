@@ -253,6 +253,37 @@
       pointer-events: none;
     }
     #fg-toast.show { display: block; }
+    #fg-loading {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(13, 17, 23, 0.88);
+      color: #e6edf3;
+      font-family: "Liberation Sans", "DejaVu Sans", system-ui, sans-serif;
+      pointer-events: none;
+    }
+    #fg-loading.hidden { display: none; }
+    #fg-loading .title { font-size: 16px; font-weight: 600; }
+    #fg-loading .sub { font-size: 12px; color: #8b949e; }
+    #fg-loading .bar-wrap {
+      width: min(380px, 80%);
+      height: 8px;
+      background: #21262d;
+      border: 1px solid #30363d;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    #fg-loading .bar-fill {
+      width: 0%;
+      height: 100%;
+      background: #3fb950;
+      transition: width 0.15s linear;
+    }
     #fg-hud, #fg-cockpit {
       position: absolute;
       inset: 0;
@@ -292,11 +323,16 @@
   <div class="viewport-stack" tabindex="0">
     <canvas id="canvas" width="960" height="480" oncontextmenu="event.preventDefault()"></canvas>
     <canvas id="canvas-wgpu" width="960" height="480"></canvas>
-    <canvas id="fg-cockpit" width="960" height="480"></canvas>
-    <canvas id="fg-hud" width="960" height="480"></canvas>
+    <canvas id="fg-cockpit" class="open" width="960" height="480"></canvas>
+    <canvas id="fg-hud" class="open" width="960" height="480"></canvas>
     <nav id="fg-menubar" aria-label="FlightGear Menu Bar"></nav>
     <div id="fg-dialog" role="dialog" aria-hidden="true"></div>
     <div id="fg-toast" role="status"></div>
+    <div id="fg-loading">
+      <div class="title">FlightGear 2024.2.0 — KSFO</div>
+      <div class="bar-wrap"><div class="bar-fill" id="fg-loading-bar"></div></div>
+      <div class="sub" id="fg-loading-text">Initializing WebAssembly &amp; FGData…</div>
+    </div>
   </div>
   <pre id="log"></pre>
 
@@ -1053,6 +1089,11 @@
           } catch (e) {
             appendLog('idbfs', `mount warning: ${e}`);
           }
+          const loadEl = document.getElementById('fg-loading');
+          const loadBar = document.getElementById('fg-loading-bar');
+          const loadTxt = document.getElementById('fg-loading-text');
+          const totalFiles = FGDATA_FILES.length;
+          let loadedFiles = 0;
           Promise.all(
             FGDATA_FILES.map(async (rel) => {
               const resp = await fetch(`/fgdata/${rel}`);
@@ -1061,14 +1102,31 @@
               const parent = `/fgdata/${rel}`.replace(/\/[^/]+$/, '');
               try { FS.mkdirTree(parent); } catch (_) {}
               FS.writeFile(`/fgdata/${rel}`, data);
+              loadedFiles++;
+              if (loadBar) loadBar.style.width = `${Math.round((loadedFiles / totalFiles) * 90)}%`;
+              if (loadTxt && (loadedFiles % 10 === 0 || loadedFiles === totalFiles)) {
+                loadTxt.textContent = `Loading KSFO & FGData… ${loadedFiles} / ${totalFiles}`;
+              }
               appendLog('vfs', `mounted /fgdata/${rel} (${data.byteLength} bytes)`);
             })
           )
             .then(() => {
+              if (loadBar) loadBar.style.width = '95%';
+              if (loadTxt) loadTxt.textContent = 'Starting FlightGear 3D engine…';
               appendLog('vfs', 'minimal FGData subset ready');
               Module.removeRunDependency('fgdata-preload');
+              const poll = setInterval(() => {
+                const fc = (window.Module && typeof window.Module._fg_wasm_get_frame_count === 'function')
+                  ? window.Module._fg_wasm_get_frame_count() : 0;
+                if (fc >= 3) {
+                  if (loadBar) loadBar.style.width = '100%';
+                  if (loadEl) loadEl.classList.add('hidden');
+                  clearInterval(poll);
+                }
+              }, 300);
             })
             .catch((err) => {
+              if (loadTxt) loadTxt.textContent = `Load error: ${err}`;
               appendLog('stderr', `FGData preload failed: ${err}`);
               Module.removeRunDependency('fgdata-preload');
             });
@@ -1706,8 +1764,8 @@
       if (!hudC || !cpC) return;
       const hCtx = hudC.getContext('2d');
       const cCtx = cpC.getContext('2d');
-      let hudMode = 0; // 0=off, 1=green HUD, 2=bright green HUD
-      let cockpitOn = false;
+      let hudMode = 1; // 0=off, 1=green HUD, 2=bright green HUD
+      let cockpitOn = true;
 
       function getProp(path) {
         const m = typeof Module !== 'undefined' ? Module : null;

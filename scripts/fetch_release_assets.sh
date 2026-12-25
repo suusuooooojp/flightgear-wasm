@@ -30,5 +30,10 @@ echo "[fetch] Verifying SHA-256 ..."
 echo "[fetch] Extracting fgfs.js, fgfs.wasm, and web/fgdata/ into ${ROOT_DIR} ..."
 tar -xzf "${TMP_DIR}/${ASSET}" -C "${ROOT_DIR}" web/fgfs.js web/fgfs.wasm web/fgdata
 
+if [[ -d "${WEB_DIR}/overrides" ]]; then
+  echo "[fetch] Applying ${WEB_DIR}/overrides/* into ${WEB_DIR}/fgdata/ ..."
+  cp -rf "${WEB_DIR}/overrides/"* "${WEB_DIR}/fgdata/"
+fi
+
 echo "[fetch] Done. Ready to serve ${WEB_DIR}."
 ls -lh "${WEB_DIR}/fgfs.js" "${WEB_DIR}/fgfs.wasm"

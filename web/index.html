@@ -317,6 +317,7 @@
       <span id="badge-webgpu">WebGPU: checking</span>
       <span id="badge-webgl2">WebGL2: checking</span>
       <span id="badge-status">Status: booting</span>
+      <span id="badge-cdn" style="cursor:pointer;" title="Open On-Demand CDN / VFS Streamer (Ctrl+Shift+C)">CDN: packs</span>
     </div>
   </header>
 
@@ -336,6 +337,7 @@
   </div>
   <pre id="log"></pre>
 
+  <script src="/vfs_loader.js"></script>
   <script>
     const logEl = document.getElementById('log');
     const badgeCOI = document.getElementById('badge-coi');
@@ -1152,79 +1154,34 @@
           const loadEl = document.getElementById('fg-loading');
           const loadBar = document.getElementById('fg-loading-bar');
           const loadTxt = document.getElementById('fg-loading-text');
-          const totalFiles = FGDATA_FILES.length;
-          let loadedFiles = 0;
-          let cachedFiles = 0;
-
-          const openFgCache = () => new Promise((resolve) => {
-            if (!window.indexedDB) return resolve(null);
-            try {
-              const req = indexedDB.open('fgdata-cache-v1', 1);
-              req.onupgradeneeded = () => {
-                if (!req.result.objectStoreNames.contains('files')) {
-                  req.result.createObjectStore('files');
-                }
-              };
-              req.onsuccess = () => resolve(req.result);
-              req.onerror = () => resolve(null);
-            } catch (_) { resolve(null); }
-          });
-
-          const idbGet = (db, key) => new Promise((resolve) => {
-            if (!db) return resolve(null);
-            try {
-              const tx = db.transaction('files', 'readonly');
-              const req = tx.objectStore('files').get(key);
-              req.onsuccess = () => resolve(req.result || null);
-              req.onerror = () => resolve(null);
-            } catch (_) { resolve(null); }
-          });
-
-          const idbPut = (db, key, val) => {
-            if (!db) return;
-            try {
-              const tx = db.transaction('files', 'readwrite');
-              tx.objectStore('files').put(val, key);
-            } catch (_) {}
-          };
+          const badgeCDN = document.getElementById('badge-cdn');
+          const aircraftArg = (fgArgs.find((a) => a.startsWith('--aircraft=')) || '--aircraft=ufo').split('=')[1];
 
           (async () => {
-            const db = await openFgCache();
-            let idx = 0;
-            const CONCURRENCY = 16;
-            const worker = async () => {
-              while (true) {
-                const i = idx++;
-                if (i >= totalFiles) return;
-                const rel = FGDATA_FILES[i];
-                const key = `/fgdata/${rel}`;
-                let buf = await idbGet(db, key);
-                if (buf) {
-                  cachedFiles++;
-                } else {
-                  const resp = await fetch(key);
-                  if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${key}`);
-                  buf = await resp.arrayBuffer();
-                  idbPut(db, key, buf);
+            await window.__fgVfs.init(FS, appendLog);
+            return window.__fgVfs.preloadTiered(FGDATA_FILES, {
+              activeAircraft: aircraftArg,
+              concurrency: 16,
+              onProgress: (st) => {
+                if (loadBar && st.coreTotal > 0) {
+                  loadBar.style.width = `${Math.round((st.coreLoaded / st.coreTotal) * 90)}%`;
                 }
-                const data = new Uint8Array(buf);
-                const parent = key.replace(/\/[^/]+$/, '');
-                try { FS.mkdirTree(parent); } catch (_) {}
-                FS.writeFile(key, data);
-                loadedFiles++;
-                if (loadBar) loadBar.style.width = `${Math.round((loadedFiles / totalFiles) * 90)}%`;
-                if (loadTxt && (loadedFiles % 12 === 0 || loadedFiles === totalFiles)) {
-                  loadTxt.textContent = `Loading KSFO & FGData… ${loadedFiles} / ${totalFiles} (${cachedFiles} cached)`;
+                if (loadTxt && (st.coreLoaded % 10 === 0 || st.coreLoaded === st.coreTotal)) {
+                  loadTxt.textContent = `Loading core KSFO… ${st.coreLoaded} / ${st.coreTotal} (cached=${st.cached}, lazy=${st.lazyTotal})`;
                 }
-                appendLog('vfs', `mounted ${key} (${data.byteLength} bytes)`);
-              }
-            };
-            await Promise.all(Array.from({ length: Math.min(CONCURRENCY, totalFiles) }, worker));
+              },
+              onLazyDone: (st) => {
+                if (badgeCDN) {
+                  badgeCDN.textContent = `CDN/VFS: ${st.coreLoaded + st.lazyLoaded} mounted (idb=${st.cached} cdn=${st.cdnLoaded})`;
+                  badgeCDN.className = st.failed === 0 ? 'ok' : 'warn';
+                }
+              },
+            });
           })()
-            .then(() => {
+            .then((st) => {
               if (loadBar) loadBar.style.width = '95%';
               if (loadTxt) loadTxt.textContent = 'Starting FlightGear 3D engine…';
-              appendLog('vfs', `minimal FGData subset ready (cached=${cachedFiles}/${totalFiles})`);
+              appendLog('vfs', `minimal FGData subset ready (core=${st.coreLoaded}/${st.coreTotal}, lazy=${st.lazyTotal} streaming, cached=${st.cached}, cdn=${st.cdnLoaded})`);
               Module.removeRunDependency('fgdata-preload');
               const poll = setInterval(() => {
                 const fc = (window.Module && typeof window.Module._fg_wasm_get_frame_count === 'function')

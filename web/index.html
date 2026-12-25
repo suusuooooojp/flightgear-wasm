@@ -1043,7 +1043,67 @@
         'Models/Trees/buk3.png',
         'Models/Trees/large_tree_erected.ac',
         'Models/Trees/large_tree_erected.png',
-        'Models/Trees/large_tree_erected.xml'
+        'Models/Trees/large_tree_erected.xml',
+        'Aircraft/Generic/Human/Include/walker-include.xml',
+        'Aircraft/Instruments-3d/kma20/kma20init.xml',
+        'Aircraft/c172p/Models/Human/pose-pilot.xml',
+        'Aircraft/c172p/Models/Human/pose-copilot.xml',
+        'Aircraft/c172p/c172-checklists.xml',
+        'Aircraft/c172p/Tutorials/c172-tutorials.xml',
+        'Aircraft/c172p/gui/dialogs/c172p-menu.xml',
+        'Aircraft/c172p/states/c172p-automatic-overlay.xml',
+        'Aircraft/c172p/Models/GearScissorInterpolation.xml',
+        'Aircraft/c172p/Models/MainRotationInterpolation.xml',
+        'Aircraft/c172p/Tutorials/altimeter.xml',
+        'Aircraft/c172p/Tutorials/amphibious-landing.xml',
+        'Aircraft/c172p/Tutorials/amphibious-night.xml',
+        'Aircraft/c172p/Tutorials/amphibious-takeoff.xml',
+        'Aircraft/c172p/Tutorials/engine-failure.xml',
+        'Aircraft/c172p/Tutorials/landing.xml',
+        'Aircraft/c172p/Tutorials/pattern.xml',
+        'Aircraft/c172p/Tutorials/preflight.xml',
+        'Aircraft/c172p/Tutorials/radios.xml',
+        'Aircraft/c172p/Tutorials/runup.xml',
+        'Aircraft/c172p/Tutorials/securing.xml',
+        'Aircraft/c172p/Tutorials/startup.xml',
+        'Aircraft/c172p/Tutorials/takeoff.xml',
+        'Aircraft/c172p/Tutorials/taxiing.xml',
+        'Aircraft/Generic/flightrecorder/components/controls.xml',
+        'Aircraft/Generic/flightrecorder/components/environment.xml',
+        'Aircraft/Generic/flightrecorder/components/faults-engines.xml',
+        'Aircraft/Generic/flightrecorder/components/gear-fixed.xml',
+        'Aircraft/Generic/flightrecorder/components/position.xml',
+        'Aircraft/Generic/flightrecorder/components/tanks.xml',
+        'Aircraft/Generic/Human/Models/Animations/walker-falling.xml',
+        'Aircraft/Generic/Human/Models/Animations/walker-jumping_jacks.xml',
+        'Aircraft/Generic/Human/Models/Animations/walker-open_parachute.xml',
+        'Aircraft/Generic/Human/Models/Animations/walker-running.xml',
+        'Aircraft/Generic/Human/Models/Animations/walker-splat.xml',
+        'Aircraft/Generic/Human/Models/Animations/walker-stand_bored.xml',
+        'Aircraft/Generic/Human/Models/Animations/walker-stand_still.xml',
+        'Aircraft/Generic/Human/Models/Animations/walker-walk_backwards.xml',
+        'Aircraft/Generic/Human/Models/Animations/walker-walking.xml',
+        'Aircraft/Generic/JSBSim/Systems/hydrodynamics.xml',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/kap140/kap140-proprules.xml',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/kap140/kap140-autopilot.xml',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/AI/AI-fg1000.ac',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/AI/AI-fg1000.xml',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/VSI/VSI.ac',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/VSI/VSI.png',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/VSI/VSI.xml',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/alt/alt-fg1000.ac',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/alt/alt.png',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/alt/alt.xml',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/asi/asi-fg1000.ac',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/asi/asi-fg1000.xml',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/asi/asi.ac',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/asi/asi.py',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/asi/asi.xml',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/hi/hi.ac',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/hi/hi.png',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/hi/hi.xml',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/tc/tc.png',
+        'Aircraft/c172p/Models/Interior/Panel/Instruments/tc/tc.xml'
     ];
 
     window.Module = {
@@ -1094,26 +1154,77 @@
           const loadTxt = document.getElementById('fg-loading-text');
           const totalFiles = FGDATA_FILES.length;
           let loadedFiles = 0;
-          Promise.all(
-            FGDATA_FILES.map(async (rel) => {
-              const resp = await fetch(`/fgdata/${rel}`);
-              if (!resp.ok) throw new Error(`HTTP ${resp.status} for /fgdata/${rel}`);
-              const data = new Uint8Array(await resp.arrayBuffer());
-              const parent = `/fgdata/${rel}`.replace(/\/[^/]+$/, '');
-              try { FS.mkdirTree(parent); } catch (_) {}
-              FS.writeFile(`/fgdata/${rel}`, data);
-              loadedFiles++;
-              if (loadBar) loadBar.style.width = `${Math.round((loadedFiles / totalFiles) * 90)}%`;
-              if (loadTxt && (loadedFiles % 10 === 0 || loadedFiles === totalFiles)) {
-                loadTxt.textContent = `Loading KSFO & FGData… ${loadedFiles} / ${totalFiles}`;
+          let cachedFiles = 0;
+
+          const openFgCache = () => new Promise((resolve) => {
+            if (!window.indexedDB) return resolve(null);
+            try {
+              const req = indexedDB.open('fgdata-cache-v1', 1);
+              req.onupgradeneeded = () => {
+                if (!req.result.objectStoreNames.contains('files')) {
+                  req.result.createObjectStore('files');
+                }
+              };
+              req.onsuccess = () => resolve(req.result);
+              req.onerror = () => resolve(null);
+            } catch (_) { resolve(null); }
+          });
+
+          const idbGet = (db, key) => new Promise((resolve) => {
+            if (!db) return resolve(null);
+            try {
+              const tx = db.transaction('files', 'readonly');
+              const req = tx.objectStore('files').get(key);
+              req.onsuccess = () => resolve(req.result || null);
+              req.onerror = () => resolve(null);
+            } catch (_) { resolve(null); }
+          });
+
+          const idbPut = (db, key, val) => {
+            if (!db) return;
+            try {
+              const tx = db.transaction('files', 'readwrite');
+              tx.objectStore('files').put(val, key);
+            } catch (_) {}
+          };
+
+          (async () => {
+            const db = await openFgCache();
+            let idx = 0;
+            const CONCURRENCY = 16;
+            const worker = async () => {
+              while (true) {
+                const i = idx++;
+                if (i >= totalFiles) return;
+                const rel = FGDATA_FILES[i];
+                const key = `/fgdata/${rel}`;
+                let buf = await idbGet(db, key);
+                if (buf) {
+                  cachedFiles++;
+                } else {
+                  const resp = await fetch(key);
+                  if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${key}`);
+                  buf = await resp.arrayBuffer();
+                  idbPut(db, key, buf);
+                }
+                const data = new Uint8Array(buf);
+                const parent = key.replace(/\/[^/]+$/, '');
+                try { FS.mkdirTree(parent); } catch (_) {}
+                FS.writeFile(key, data);
+                loadedFiles++;
+                if (loadBar) loadBar.style.width = `${Math.round((loadedFiles / totalFiles) * 90)}%`;
+                if (loadTxt && (loadedFiles % 12 === 0 || loadedFiles === totalFiles)) {
+                  loadTxt.textContent = `Loading KSFO & FGData… ${loadedFiles} / ${totalFiles} (${cachedFiles} cached)`;
+                }
+                appendLog('vfs', `mounted ${key} (${data.byteLength} bytes)`);
               }
-              appendLog('vfs', `mounted /fgdata/${rel} (${data.byteLength} bytes)`);
-            })
-          )
+            };
+            await Promise.all(Array.from({ length: Math.min(CONCURRENCY, totalFiles) }, worker));
+          })()
             .then(() => {
               if (loadBar) loadBar.style.width = '95%';
               if (loadTxt) loadTxt.textContent = 'Starting FlightGear 3D engine…';
-              appendLog('vfs', 'minimal FGData subset ready');
+              appendLog('vfs', `minimal FGData subset ready (cached=${cachedFiles}/${totalFiles})`);
               Module.removeRunDependency('fgdata-preload');
               const poll = setInterval(() => {
                 const fc = (window.Module && typeof window.Module._fg_wasm_get_frame_count === 'function')

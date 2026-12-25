@@ -4,8 +4,8 @@ set -euo pipefail
 # Fetches prebuilt fgfs.wasm, fgfs.js, and web/fgdata/ from GitHub Releases
 # during Render (or local clean-clone) builds without overwriting git-tracked UI files.
 REPO="${FG_GITHUB_REPO:-suusuooooojp/flightgear-wasm}"
-TAG="${FG_RELEASE_TAG:-v2024.2.0-wasm-m30}"
-ASSET="${FG_RELEASE_ASSET:-flightgear-wasm-m30.tar.gz}"
+TAG="${FG_RELEASE_TAG:-v2024.2.0-wasm-m32}"
+ASSET="${FG_RELEASE_ASSET:-flightgear-wasm-m32.tar.gz}"
 BASE_URL="https://github.com/${REPO}/releases/download/${TAG}"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"

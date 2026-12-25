@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PropertyList>
+  <name>Effects/terrain-default</name>
+  <technique n="10">
+    <scheme>default</scheme>
+    <pass>
+      <depth>
+        <active>true</active>
+        <write-mask>true</write-mask>
+      </depth>
+      <cull-face>off</cull-face>
+      <program>
+        <vertex-shader>Shaders/WebGL2/terrain.vert</vertex-shader>
+        <fragment-shader>Shaders/WebGL2/terrain.frag</fragment-shader>
+      </program>
+      <uniform>
+        <name>uBaseTex</name>
+        <type>sampler-2d</type>
+        <value type="int">0</value>
+      </uniform>
+    </pass>
+  </technique>
+</PropertyList>

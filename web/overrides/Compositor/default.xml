@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PropertyList>
+  <name>WebGL2Default</name>
+  <use-osg-uniforms type="bool">true</use-osg-uniforms>
+  <use-vertex-attribute-aliasing type="bool">true</use-vertex-attribute-aliasing>
+
+  <pass>
+    <name>scene</name>
+    <type>scene</type>
+    <clear-mask>color depth stencil</clear-mask>
+    <clear-color>0.374 0.390 0.401 1.0</clear-color>
+    <clear-depth>1.0</clear-depth>
+    <clear-stencil>0</clear-stencil>
+    <cull-mask>0xffffffff</cull-mask>
+    <render-bin>
+      <bin-number>0</bin-number>
+      <sort-mode>sort-by-state</sort-mode>
+    </render-bin>
+    <effect-scheme>default</effect-scheme>
+  </pass>
+</PropertyList>

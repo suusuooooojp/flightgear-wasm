@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PropertyList>
+  <name>WebGL2HDRDeferred</name>
+  <use-osg-uniforms type="bool">true</use-osg-uniforms>
+  <use-vertex-attribute-aliasing type="bool">true</use-vertex-attribute-aliasing>
+
+  <!-- Pass buffers: RGBA16F HDR color + Depth24-Stencil8 + half-res Bloom -->
+  <buffer>
+    <name>hdr_scene</name>
+    <type>2d</type>
+    <width>screen</width>
+    <height>screen</height>
+    <format>rgba16f</format>
+    <wrap-s>clamp-to-edge</wrap-s>
+    <wrap-t>clamp-to-edge</wrap-t>
+    <min-filter>linear</min-filter>
+    <mag-filter>linear</mag-filter>
+  </buffer>
+
+  <buffer>
+    <name>hdr_depth</name>
+    <type>2d</type>
+    <width>screen</width>
+    <height>screen</height>
+    <format>depth24-stencil8</format>
+    <wrap-s>clamp-to-edge</wrap-s>
+    <wrap-t>clamp-to-edge</wrap-t>
+    <min-filter>nearest</min-filter>
+    <mag-filter>nearest</mag-filter>
+  </buffer>
+
+  <buffer>
+    <name>hdr_bloom</name>
+    <type>2d</type>
+    <width>screen</width>
+    <screen-width-scale>0.5</screen-width-scale>
+    <height>screen</height>
+    <screen-height-scale>0.5</screen-height-scale>
+    <format>rgba16f</format>
+    <wrap-s>clamp-to-edge</wrap-s>
+    <wrap-t>clamp-to-edge</wrap-t>
+    <min-filter>linear</min-filter>
+    <mag-filter>linear</mag-filter>
+  </buffer>
+
+  <!-- GPGPU Compute-Shader Equivalent: 16x16 RGBA16F Luminance / Auto-Exposure buffer -->
+  <buffer>
+    <name>hdr_luma</name>
+    <type>2d</type>
+    <width>16</width>
+    <height>16</height>
+    <format>rgba16f</format>
+    <wrap-s>clamp-to-edge</wrap-s>
+    <wrap-t>clamp-to-edge</wrap-t>
+    <min-filter>linear</min-filter>
+    <mag-filter>linear</mag-filter>
+  </buffer>
+
+  <!-- Pass 1: 3D Scene -> RGBA16F HDR Color + Depth -->
+  <pass>
+    <name>scene</name>
+    <type>scene</type>
+    <clear-mask>color depth stencil</clear-mask>
+    <clear-color>0.374 0.390 0.401 1.0</clear-color>
+    <clear-depth>1.0</clear-depth>
+    <clear-stencil>0</clear-stencil>
+    <cull-mask>0xffffffff</cull-mask>
+    <render-bin>
+      <bin-number>0</bin-number>
+      <sort-mode>sort-by-state</sort-mode>
+    </render-bin>
+    <effect-scheme>default</effect-scheme>
+    <attachment>
+      <component>color0</component>
+      <buffer>hdr_scene</buffer>
+    </attachment>
+    <attachment>
+      <component>depth-stencil</component>
+      <buffer>hdr_depth</buffer>
+    </attachment>
+  </pass>
+
+  <!-- Pass 2: Bright-pass + 9-tap Bloom blur -->
+  <pass>
+    <name>bloom</name>
+    <type>quad</type>
+    <effect-scheme>default</effect-scheme>
+    <effect>Effects/hdr-bloom</effect>
+    <binding>
+      <unit>0</unit>
+      <buffer>hdr_scene</buffer>
+    </binding>
+    <attachment>
+      <component>color0</component>
+      <buffer>hdr_bloom</buffer>
+    </attachment>
+  </pass>
+
+  <!-- Pass 3: GPGPU Luminance Reduction & Adaptive Exposure (Compute Shader Equivalent) -->
+  <pass>
+    <name>compute_luma</name>
+    <type>quad</type>
+    <effect-scheme>default</effect-scheme>
+    <effect>Effects/hdr-compute-luma</effect>
+    <binding>
+      <unit>0</unit>
+      <buffer>hdr_scene</buffer>
+    </binding>
+    <attachment>
+      <component>color0</component>
+      <buffer>hdr_luma</buffer>
+    </attachment>
+  </pass>
+
+  <!-- Pass 4: HDR Composite + Bloom + GPU Auto-Exposure -> Screen -->
+  <pass>
+    <name>tonemap</name>
+    <type>quad</type>
+    <effect-scheme>default</effect-scheme>
+    <effect>Effects/hdr-tonemap</effect>
+    <binding>
+      <unit>0</unit>
+      <buffer>hdr_scene</buffer>
+    </binding>
+    <binding>
+      <unit>1</unit>
+      <buffer>hdr_bloom</buffer>
+    </binding>
+    <binding>
+      <unit>2</unit>
+      <buffer>hdr_luma</buffer>
+    </binding>
+  </pass>
+</PropertyList>

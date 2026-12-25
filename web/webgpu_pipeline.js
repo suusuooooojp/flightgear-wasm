@@ -253,10 +253,13 @@
           (info.architecture || '').toLowerCase().includes('swiftshader') ||
           (info.vendor || '').toLowerCase().includes('swiftshader');
 
-        if (this.presentPref === 'offscreen' || (this.presentPref === 'auto' && isSwiftShader)) {
-          this.presentMode = 'offscreen';
-        } else {
+        // Default to 'offscreen' for 'auto': copyExternalImageToTexture ('swapchain')
+        // can lose the WebGPU device or leave an opaque black overlay on real GPUs
+        // and headless drivers. Users can still opt in with ?wgpu_present=swapchain.
+        if (this.presentPref === 'swapchain') {
           this.presentMode = 'swapchain';
+        } else {
+          this.presentMode = 'offscreen';
         }
         this.state.presentMode = this.presentMode;
 
@@ -272,17 +275,11 @@
         this.device = await adapter.requestDevice({ requiredFeatures });
         this.device.addEventListener('uncapturederror', (e) => {
           const msg = e.error ? e.error.message : String(e);
-          this.state.errors.push(msg);
-          this.onLog('webgpu-err', msg);
+          this._fallbackToWebGL2(`uncapturederror: ${msg}`);
         });
         this.device.lost.then((lostInfo) => {
           const msg = `device lost: ${lostInfo.reason} ${lostInfo.message}`;
-          this.state.errors.push(msg);
-          this.state.ready = false;
-          this.running = false;
-          if (this.targetCanvas) this.targetCanvas.style.display = 'none';
-          this.onStatus('warn', 'WebGPU: lost (WebGL2 fallback)');
-          this.onLog('webgpu-err', msg);
+          this._fallbackToWebGL2(msg);
           this.onLost(lostInfo);
         });
 
@@ -657,8 +654,19 @@
       if (this.rafId) cancelAnimationFrame(this.rafId);
     }
 
+    _fallbackToWebGL2(reason) {
+      if (this._fellBack) return;
+      this._fellBack = true;
+      this.state.errors.push(reason);
+      this.state.ready = false;
+      this.stop();
+      if (this.targetCanvas) this.targetCanvas.style.display = 'none';
+      this.onStatus('warn', 'WebGPU: fallback (WebGL2)');
+      this.onLog('webgpu-err', `${reason} -> falling back to WebGL2 canvas`);
+    }
+
     renderFrame(dt, now = performance.now()) {
-      if (!this._hasActiveWebGLContext()) return;
+      if (this._fellBack || !this._hasActiveWebGLContext()) return;
       if (this.presentMode === 'offscreen' && this._outMapping) return;
 
       const rawW = this.sourceCanvas.width | 0;
@@ -676,11 +684,12 @@
       if (this.presentMode === 'swapchain') {
         try {
           d.queue.copyExternalImageToTexture(
-            { source: this.sourceCanvas, flipY: false },
+            { source: this.sourceCanvas, origin: { x: 0, y: 0 }, flipY: false },
             { texture: this.sceneTex },
             [srcW, srcH]
           );
-        } catch (_) {
+        } catch (err) {
+          this._fallbackToWebGL2(`copyExternalImageToTexture failed: ${err}`);
           return;
         }
       } else {
@@ -827,6 +836,9 @@
       this.frames++;
       this._fpsFrames++;
       this.state.frames = this.frames;
+      if (this.frames === 1 && !this._fellBack && this.targetCanvas) {
+        this.targetCanvas.style.display = 'block';
+      }
 
       if (now - this._fpsLastTs >= 1000) {
         this.state.fps = Number(((this._fpsFrames * 1000) / (now - this._fpsLastTs)).toFixed(1));

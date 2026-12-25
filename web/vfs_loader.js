@@ -70,16 +70,26 @@
   function isLazyAsset(rel, activeAircraft) {
     // Keep non-active heavy aircraft assets out of the blocking boot tier
     if (activeAircraft !== 'c172p' && rel.startsWith('Aircraft/c172p/')) return true;
-    if (rel.startsWith('Aircraft/c172p/Tutorials/')) return true;
     if (rel.startsWith('Sounds/')) return true;
     if (rel.startsWith('Geodata/')) return true;
-    if (rel.startsWith('Timezone/')) return true;
-    if (rel.startsWith('Navaids/')) return true;
     if (rel.startsWith('Scenery/Objects/')) return true;
     if (rel.startsWith('Models/')) return true;
     if (rel.startsWith('Aircraft/c172p/Models/Interior/Panel/Instruments/') && activeAircraft !== 'c172p') return true;
     return false;
   }
+
+  const NAVCACHE_PATH = '/home/web_user/.fgfs/navdata_2024_2.cache';
+  const NAVCACHE_GZ_REL = 'navdata_2024_2.cache.gz';
+  // Exact stat_cache mtimes (seconds) from the prebuilt worldwide navdata_2024_2.cache
+  // so NavDataCache::isRebuildRequired() matches delta==0 without forcing fghome-readonly.
+  const NAVCACHE_STAMPS = {
+    '/fgdata/Airports/apt.dat.gz': 1798185852,
+    '/fgdata/Airports/metar.dat.gz': 1798187388,
+    '/fgdata/Navaids/fix.dat.gz': 1798185854,
+    '/fgdata/Navaids/nav.dat.gz': 1798185853,
+    '/fgdata/Navaids/carrier_nav.dat.gz': 1798185853,
+    '/fgdata/Navaids/awy.dat.gz': 1798185854,
+  };
 
   class FlightGearVfs {
     constructor() {
@@ -108,14 +118,81 @@
       this.db = await openCache();
     }
 
+    _applyNavStamp(vfsPath) {
+      const stamp = NAVCACHE_STAMPS[vfsPath];
+      if (!stamp || !this.FS || typeof this.FS.utime !== 'function') return;
+      try {
+        if (this.FS.analyzePath(vfsPath).exists) {
+          this.FS.utime(vfsPath, stamp * 1000, stamp * 1000);
+        }
+      } catch (_) {}
+    }
+
     _writeVfs(rel, buf) {
       const key = `/fgdata/${rel}`;
       const data = new Uint8Array(buf);
       const parent = key.replace(/\/[^/]+$/, '');
       try { this.FS.mkdirTree(parent); } catch (_) {}
       this.FS.writeFile(key, data);
+      this._applyNavStamp(key);
       this.stats.bytesLoaded += data.byteLength;
       return data.byteLength;
+    }
+
+    async mountPrebuiltNavCache() {
+      if (!this.FS) return { ok: false, error: 'VFS not initialized' };
+      try {
+        this.FS.mkdirTree('/home/web_user/.fgfs');
+      } catch (_) {}
+      try {
+        if (this.FS.analyzePath(NAVCACHE_PATH).exists && this.FS.stat(NAVCACHE_PATH).size > 1024 * 1024) {
+          Object.keys(NAVCACHE_STAMPS).forEach((p) => this._applyNavStamp(p));
+          return { ok: true, source: 'memfs', bytes: this.FS.stat(NAVCACHE_PATH).size };
+        }
+      } catch (_) {}
+
+      // 1. IndexedDB persistent cache
+      try {
+        const hit = await idbGet(this.db, NAVCACHE_PATH);
+        if (hit && hit.byteLength > 1024 * 1024) {
+          const data = new Uint8Array(hit);
+          this.FS.writeFile(NAVCACHE_PATH, data);
+          Object.keys(NAVCACHE_STAMPS).forEach((p) => this._applyNavStamp(p));
+          this.stats.cached++;
+          this.stats.bytesLoaded += data.byteLength;
+          this.log('vfs', `mounted prebuilt ${NAVCACHE_PATH} (${data.byteLength} bytes, idb)`);
+          return { ok: true, source: 'idb', bytes: data.byteLength };
+        }
+      } catch (_) {}
+
+      // 2. Fetch gzipped cache from local /fgdata/ or /cdn/fgdata/
+      const urls = [`/fgdata/${NAVCACHE_GZ_REL}`, `/cdn/fgdata/${NAVCACHE_GZ_REL}`];
+      for (const url of urls) {
+        try {
+          const resp = await fetch(url);
+          if (!resp.ok) continue;
+          let buf;
+          if (typeof DecompressionStream === 'function' && resp.body) {
+            const ds = new DecompressionStream('gzip');
+            buf = await new Response(resp.body.pipeThrough(ds)).arrayBuffer();
+          } else {
+            buf = await resp.arrayBuffer();
+          }
+          if (!buf || buf.byteLength < 1024 * 1024) continue;
+          const data = new Uint8Array(buf);
+          idbPut(this.db, NAVCACHE_PATH, buf);
+          this.FS.writeFile(NAVCACHE_PATH, data);
+          Object.keys(NAVCACHE_STAMPS).forEach((p) => this._applyNavStamp(p));
+          const source = url.startsWith('/cdn/') ? 'cdn' : 'local';
+          if (source === 'cdn') this.stats.cdnLoaded++; else this.stats.localLoaded++;
+          this.stats.bytesLoaded += data.byteLength;
+          this.log('vfs', `mounted prebuilt ${NAVCACHE_PATH} (${data.byteLength} bytes, ${source})`);
+          return { ok: true, source, bytes: data.byteLength };
+        } catch (err) {
+          this.log('stderr', `prebuilt navcache fetch warning (${url}): ${err.message}`);
+        }
+      }
+      return { ok: false, error: 'not found' };
     }
 
     async fetchFile(rel, opts = {}) {

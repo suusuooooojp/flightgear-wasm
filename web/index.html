@@ -502,6 +502,7 @@
         'Aircraft/ufo/ufo-set.xml',
         'Aircraft/ufo/ufo-sound.xml',
         'Airports/apt.dat.gz',
+        'Airports/metar.dat.gz',
         'Astro/planets',
         'Astro/planets.gz',
         'Astro/stars',
@@ -1307,24 +1308,28 @@
 
           (async () => {
             await window.__fgVfs.init(FS, appendLog);
-            return window.__fgVfs.preloadTiered(FGDATA_FILES, {
-              activeAircraft: aircraftArg,
-              concurrency: 16,
-              onProgress: (st) => {
-                if (loadBar && st.coreTotal > 0) {
-                  loadBar.style.width = `${Math.round((st.coreLoaded / st.coreTotal) * 90)}%`;
-                }
-                if (loadTxt && (st.coreLoaded % 10 === 0 || st.coreLoaded === st.coreTotal)) {
-                  loadTxt.textContent = `Loading core KSFO… ${st.coreLoaded} / ${st.coreTotal} (cached=${st.cached}, lazy=${st.lazyTotal})`;
-                }
-              },
-              onLazyDone: (st) => {
-                if (badgeCDN) {
-                  badgeCDN.textContent = `CDN/VFS: ${st.coreLoaded + st.lazyLoaded} mounted (idb=${st.cached} cdn=${st.cdnLoaded})`;
-                  badgeCDN.className = st.failed === 0 ? 'ok' : 'warn';
-                }
-              },
-            });
+            const [st] = await Promise.all([
+              window.__fgVfs.preloadTiered(FGDATA_FILES, {
+                activeAircraft: aircraftArg,
+                concurrency: 16,
+                onProgress: (p) => {
+                  if (loadBar && p.coreTotal > 0) {
+                    loadBar.style.width = `${Math.round((p.coreLoaded / p.coreTotal) * 90)}%`;
+                  }
+                  if (loadTxt && (p.coreLoaded % 10 === 0 || p.coreLoaded === p.coreTotal)) {
+                    loadTxt.textContent = `Loading core KSFO… ${p.coreLoaded} / ${p.coreTotal} (cached=${p.cached}, lazy=${p.lazyTotal})`;
+                  }
+                },
+                onLazyDone: (p) => {
+                  if (badgeCDN) {
+                    badgeCDN.textContent = `CDN/VFS: ${p.coreLoaded + p.lazyLoaded} mounted (idb=${p.cached} cdn=${p.cdnLoaded})`;
+                    badgeCDN.className = p.failed === 0 ? 'ok' : 'warn';
+                  }
+                },
+              }),
+              window.__fgVfs.mountPrebuiltNavCache(),
+            ]);
+            return st;
           })()
             .then((st) => {
               if (loadBar) loadBar.style.width = '95%';

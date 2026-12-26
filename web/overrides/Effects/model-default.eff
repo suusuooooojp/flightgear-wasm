@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PropertyList>
   <name>Effects/model-default</name>
+  <parameters>
+    <texture n="0">
+      <type>white</type>
+    </texture>
+  </parameters>
   <technique n="10">
     <scheme>default</scheme>
     <pass>
@@ -9,6 +14,14 @@
         <write-mask>true</write-mask>
       </depth>
       <cull-face>back</cull-face>
+      <texture-unit>
+        <unit>0</unit>
+        <type><use>texture[0]/type</use></type>
+        <image><use>texture[0]/image</use></image>
+        <filter><use>texture[0]/filter</use></filter>
+        <wrap-s><use>texture[0]/wrap-s</use></wrap-s>
+        <wrap-t><use>texture[0]/wrap-t</use></wrap-t>
+      </texture-unit>
       <program>
         <vertex-shader>Shaders/WebGL2/pbr.vert</vertex-shader>
         <fragment-shader>Shaders/WebGL2/pbr.frag</fragment-shader>

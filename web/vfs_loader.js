@@ -71,7 +71,6 @@
     // Keep non-active heavy aircraft assets out of the blocking boot tier
     if (activeAircraft !== 'c172p' && rel.startsWith('Aircraft/c172p/')) return true;
     if (rel.startsWith('Sounds/')) return true;
-    if (rel.startsWith('Geodata/')) return true;
     if (rel.startsWith('Scenery/Objects/')) return true;
     if (rel.startsWith('Models/')) return true;
     if (rel.startsWith('Aircraft/c172p/Models/Interior/Panel/Instruments/') && activeAircraft !== 'c172p') return true;

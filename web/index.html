@@ -1484,9 +1484,33 @@
       const badgeWGPU = document.getElementById('badge-webgpu');
       const wgpuCanvas = document.getElementById('canvas-wgpu');
       const rendererParam = (p.get('renderer') || 'auto').toLowerCase();
-      const wantWebGPU = rendererParam !== 'webgl2';
+      const wantNativeWGPU = p.get('wgpu_native') === '1';
+      const wantWebGPU = !wantNativeWGPU && rendererParam !== 'webgl2';
 
-      if (wantWebGPU && window.FlightGearWebGPUPipeline) {
+      if (wantNativeWGPU) {
+        if (badgeWGPU) {
+          badgeWGPU.className = 'ok';
+          badgeWGPU.textContent = 'WebGPU: native C++ (booting)';
+        }
+        const _nativeTimer = setInterval(() => {
+          const m = window.Module;
+          if (m && typeof m._fg_wasm_webgpu_native_set_enabled === 'function' &&
+              typeof m._fg_wasm_get_frame_count === 'function' && m._fg_wasm_get_frame_count() >= 2) {
+            m._fg_wasm_webgpu_native_set_enabled(1);
+            clearInterval(_nativeTimer);
+            const _statTimer = setInterval(() => {
+              if (!badgeWGPU || !m._fg_wasm_webgpu_native_is_ready) return;
+              if (m._fg_wasm_webgpu_native_is_ready()) {
+                const d = m._fg_wasm_webgpu_native_get_draw_calls();
+                const t = m._fg_wasm_webgpu_native_get_textures();
+                const ms = m._fg_wasm_webgpu_native_get_frame_ms().toFixed(1);
+                badgeWGPU.className = 'ok';
+                badgeWGPU.textContent = `WebGPU native: ${d}d ${t}t ${ms}ms`;
+              }
+            }, 1000);
+          }
+        }, 250);
+      } else if (wantWebGPU && window.FlightGearWebGPUPipeline) {
         const pipe = new window.FlightGearWebGPUPipeline({
           sourceCanvas: canvas,
           targetCanvas: wgpuCanvas,

@@ -419,17 +419,24 @@
       Object.defineProperty(canvas, 'width', { get: () => 960, set: () => {} });
       Object.defineProperty(canvas, 'height', { get: () => 480, set: () => {} });
     }
-    const probeCanvas = document.createElement('canvas');
-    const gl = probeCanvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, stencil: true });
-    badgeGL.textContent = gl ? 'WebGL2: OK' : 'WebGL2: unavailable';
-    badgeGL.className = gl ? 'ok' : 'warn';
-    if (gl) {
-      appendLog('webgl2', `renderer=${gl.getParameter(gl.RENDERER)} version=${gl.getParameter(gl.VERSION)}`);
+    const params = new URLSearchParams(location.search);
+    const wgpuNativeReq = params.get('wgpu_native') === '1';
+    if (wgpuNativeReq) {
+      badgeGL.textContent = 'WebGL2: skipped (probe)';
+      badgeGL.className = 'ok';
+      appendLog('webgl2', 'probe skipped for wgpu_native=1');
     } else {
-      appendLog('webgl2', 'WebGL2 context unavailable');
+      const probeCanvas = document.createElement('canvas');
+      const gl = probeCanvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, stencil: true });
+      badgeGL.textContent = gl ? 'WebGL2: OK' : 'WebGL2: unavailable';
+      badgeGL.className = gl ? 'ok' : 'warn';
+      if (gl) {
+        appendLog('webgl2', `renderer=${gl.getParameter(gl.RENDERER)} version=${gl.getParameter(gl.VERSION)}`);
+      } else {
+        appendLog('webgl2', 'WebGL2 context unavailable');
+      }
     }
 
-    const params = new URLSearchParams(location.search);
     const fgArgs = params.get('args')
       ? params.get('args').split(' ').filter(Boolean)
       : ['--fg-root=/fgdata', '--fg-scenery=/fgdata/Scenery', '--fg-aircraft=/fgdata/Aircraft', '--aircraft=ufo', '--airport=KSFO', '--altitude=20', '--disable-splash-screen'];

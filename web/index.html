@@ -432,7 +432,7 @@
     const params = new URLSearchParams(location.search);
     const fgArgs = params.get('args')
       ? params.get('args').split(' ').filter(Boolean)
-      : ['--fg-root=/fgdata', '--fg-scenery=/fgdata/Scenery', '--fg-aircraft=/fgdata/Aircraft', '--aircraft=ufo', '--airport=KSFO', '--disable-splash-screen'];
+      : ['--fg-root=/fgdata', '--fg-scenery=/fgdata/Scenery', '--fg-aircraft=/fgdata/Aircraft', '--aircraft=ufo', '--airport=KSFO', '--altitude=20', '--disable-splash-screen'];
 
     const FGDATA_FILES = [
         'AI/Aircraft/performancedb.xml',
